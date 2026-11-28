@@ -1,1668 +1,2153 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <meta name="theme-color" content="#1c1917" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1d4ed8" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="QuickShelf" />
-  <title>QuickShelf — Fast Personal Book Tracker</title>
-
-  <!-- Google Fonts: Plus Jakarta Sans & Fraunces for warm editorial feel -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
-            serif: ['"Fraunces"', 'Georgia', 'serif'],
-          },
-          colors: {
-            paper: {
-              50: '#faf9f6',
-              100: '#f5f3ee',
-              200: '#e8e4da',
-              300: '#d6cfc0',
-              800: '#262320',
-              900: '#1c1917',
-              950: '#12100e',
-            }
-          }
-        }
-      }
-    };
-  </script>
-
-  <!-- HTML5-QRCode Library for live camera & photo ISBN barcode scanning -->
-  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
-
+  <title>QuickShelf — Fast Book Tracker</title>
   <style>
-    /* Custom scrollbar & subtle utility styles */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: rgba(120, 113, 108, 0.3);
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: rgba(120, 113, 108, 0.5);
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #eff6ff;
+      --success: #15803d;
+      --success-soft: #dcfce7;
+      --warn: #b45309;
+      --warn-soft: #fef3c7;
+      --info: #0369a1;
+      --info-soft: #e0f2fe;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --star: #f59e0b;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 20px 25px -5px rgba(15, 23, 42, 0.12), 0 8px 10px -6px rgba(15, 23, 42, 0.08);
     }
 
-    /* Hide scrollbar for horizontal filter pills on mobile */
-    .no-scrollbar::-webkit-scrollbar {
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 88px;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      height: 36px;
+      padding: 0 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .icon-btn:hover { background: var(--surface-2); }
+
+    .search-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 44px;
+      padding: 0 38px 0 38px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 15px;
+      color: var(--text);
+      outline: none;
+      transition: all 0.15s ease;
+    }
+
+    .search-input:focus {
+      background: var(--surface);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+      font-size: 15px;
+    }
+
+    .clear-search-btn {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 26px;
+      height: 26px;
+      border: none;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      display: none;
+      place-items: center;
+      font-size: 15px;
+    }
+
+    .clear-search-btn.visible { display: grid; }
+    .clear-search-btn:hover { background: var(--border); color: var(--text); }
+
+    .btn {
+      height: 44px;
+      padding: 0 15px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-size: 14px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+
+    .btn-scan {
+      background: #0f172a;
+      color: #fff;
+    }
+    .btn-scan:hover:not(:disabled) { background: #1e293b; }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-secondary:hover:not(:disabled) { background: var(--surface-2); }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+    .btn-danger:hover:not(:disabled) { background: #fecaca; }
+
+    .btn-sm {
+      height: 34px;
+      padding: 0 11px;
+      font-size: 13px;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pill {
+      height: 34px;
+      padding: 0 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .pill-count {
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.08);
+    }
+
+    .pill.active .pill-count {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .controls-right {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .select-control {
+      height: 34px;
+      padding: 0 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    /* Groups */
+    .group-section {
+      margin-bottom: 20px;
+    }
+
+    .group-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      margin-bottom: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+    }
+
+    .group-title-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .group-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .group-badge {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      background: var(--surface-2);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .unread-series-badge {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--warn);
+      background: var(--warn-soft);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .group-section.collapsed .book-list {
       display: none;
     }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
+
+    .book-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
     }
 
-    /* Scanner container overrides */
-    #qr-reader {
-      border: none !important;
-      border-radius: 1rem;
+    @media (min-width: 680px) {
+      .book-list {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .book-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      box-shadow: var(--shadow);
+      display: flex;
+      gap: 12px;
+      transition: border-color 0.15s ease;
+    }
+
+    .book-card:hover { border-color: #cbd5e1; }
+
+    .cover-box {
+      width: 62px;
+      height: 92px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
       overflow: hidden;
-      background: #0c0a09;
-    }
-    #qr-reader video {
-      object-fit: cover !important;
-      border-radius: 1rem;
-    }
-    #qr-reader__dashboard_section_csr span,
-    #qr-reader__dashboard_section_swaplink {
-      display: none !important;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      text-align: center;
+      padding: 4px;
     }
 
-    /* Scanning laser animation */
-    @keyframes scanLine {
-      0%, 100% { top: 20%; opacity: 0.4; }
-      50% { top: 78%; opacity: 1; }
+    .cover-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
-    .scanner-laser {
-      animation: scanLine 2.2s ease-in-out infinite;
+
+    .book-body {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .book-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0;
+      color: var(--text);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .book-author {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 2px 0 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .series-line {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--primary);
+      margin-top: 3px;
+    }
+
+    .book-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .status-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+      border: none;
+    }
+
+    .status-read { background: var(--success-soft); color: var(--success); }
+    .status-reading { background: var(--info-soft); color: var(--info); }
+    .status-want { background: var(--warn-soft); color: var(--warn); }
+
+    .meta-tag {
+      font-size: 11px;
+      color: var(--muted);
+      background: var(--surface-2);
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .book-notes {
+      font-size: 12px;
+      color: #334155;
+      background: var(--bg);
+      border-radius: 8px;
+      padding: 6px 8px;
+      margin: 0;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .book-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .stars {
+      display: inline-flex;
+      gap: 2px;
+    }
+
+    .star-btn {
+      background: none;
+      border: none;
+      padding: 0 1px;
+      font-size: 16px;
+      line-height: 1;
+      cursor: pointer;
+      color: #cbd5e1;
+    }
+
+    .star-btn.active { color: var(--star); }
+
+    .mini-btn {
+      height: 28px;
+      padding: 0 8px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .mini-btn:hover { background: var(--surface-2); }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      background: var(--surface);
+      border: 1px dashed #cbd5e1;
+      border-radius: var(--radius);
+    }
+
+    .empty-state h2 {
+      margin: 0 0 6px;
+      font-size: 18px;
+    }
+
+    .empty-state p {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .mobile-fab-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 25;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      gap: 10px;
+    }
+
+    @media (min-width: 680px) {
+      body { padding-bottom: 32px; }
+      .mobile-fab-bar { display: none; }
+    }
+
+    .mobile-fab-bar .btn { flex: 1; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    @media (min-width: 640px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 16px;
+      }
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 560px;
+      max-height: 92vh;
+      background: var(--surface);
+      border-radius: 20px 20px 0 0;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    @media (min-width: 640px) {
+      .modal { border-radius: 18px; }
+    }
+
+    .modal-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: none;
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 18px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .modal-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-footer {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg);
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .series-row {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 10px;
+    }
+
+    label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+    }
+
+    textarea {
+      min-height: 72px;
+      resize: vertical;
+    }
+
+    .lookup-box {
+      background: var(--primary-soft);
+      border: 1px solid #bfdbfe;
+      border-radius: var(--radius);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .lookup-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .lookup-results {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 190px;
+      overflow-y: auto;
+    }
+
+    .lookup-item {
+      background: #fff;
+      border: 1px solid #dbeafe;
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .lookup-item:hover { border-color: var(--primary); }
+
+    .lookup-item-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .lookup-item-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .scanner-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #090d16;
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      color: #e2e8f0;
+    }
+
+    .scanner-stage video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .scan-reticle {
+      position: absolute;
+      width: 78%;
+      height: 36%;
+      border: 2px solid #38bdf8;
+      border-radius: 12px;
+      box-shadow: 0 0 0 999px rgba(9, 13, 22, 0.45);
+      pointer-events: none;
+    }
+
+    .status-note {
+      font-size: 13px;
+      color: var(--muted);
+      background: var(--surface-2);
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+    }
+
+    .status-note.error {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 76px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      z-index: 80;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    @media (min-width: 680px) {
+      .toast { bottom: 24px; }
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .desktop-only-btn { display: none; }
+    @media (min-width: 680px) {
+      .desktop-only-btn { display: inline-flex; }
     }
   </style>
 </head>
-<body class="bg-paper-50 text-stone-900 dark:bg-paper-950 dark:text-stone-100 min-h-screen antialiased selection:bg-emerald-500/20 selection:text-emerald-800 dark:selection:text-emerald-300 transition-colors duration-200 pb-28">
-
-  <!-- Toast Notification Banner -->
-  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-[92%] max-w-md pointer-events-none"></div>
-
-  <!-- Top Sticky Header & Instant Search Bar -->
-  <header class="sticky top-0 z-30 bg-paper-50/90 dark:bg-paper-950/90 backdrop-blur-md border-b border-stone-200/80 dark:border-stone-800/80">
-    <div class="max-w-5xl mx-auto px-4 pt-3 pb-3">
-      <!-- Row 1: Brand + Quick Action Buttons -->
-      <div class="flex items-center justify-between gap-2 mb-3">
-        <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-emerald-700 dark:bg-emerald-600 text-white flex items-center justify-center shadow-sm">
-            <!-- Book SVG Icon -->
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
-            </svg>
-          </div>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-row">
+        <div class="brand">
+          <div class="brand-logo">Q</div>
           <div>
-            <h1 class="font-serif text-xl font-bold tracking-tight leading-none text-stone-900 dark:text-stone-50">QuickShelf</h1>
-            <p class="text-[11px] font-medium text-stone-500 dark:text-stone-400 mt-0.5" id="header-subtitle">Personal Library</p>
+            <div class="brand-title">QuickShelf</div>
+            <div class="brand-sub" id="libraryStats">0 books saved locally</div>
           </div>
         </div>
-
-        <!-- Primary Speed Buttons -->
-        <div class="flex items-center gap-1.5 sm:gap-2">
-          <button
-            onclick="openScannerModal()"
-            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 active:scale-[0.98] text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer"
-            title="Scan ISBN Barcode"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="8" x2="7" y2="16"/><line x1="11" y1="8" x2="11" y2="16"/><line x1="15" y1="8" x2="15" y2="16"/><line x1="18" y1="8" x2="18" y2="16"/>
-            </svg>
-            <span>Scan ISBN</span>
-          </button>
-
-          <button
-            onclick="openQuickAddModal()"
-            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 dark:bg-stone-100 dark:hover:bg-white text-white dark:text-stone-900 text-xs sm:text-sm font-semibold shadow-sm active:scale-[0.98] transition cursor-pointer"
-            title="Search or Add Book"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
-            </svg>
-            <span class="hidden xs:inline sm:inline">Add Book</span>
-          </button>
-
-          <!-- Theme Toggle -->
-          <button
-            onclick="toggleDarkMode()"
-            aria-label="Toggle Dark Mode"
-            class="p-2 rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-paper-900 text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 transition cursor-pointer"
-          >
-            <svg id="icon-sun" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
-            </svg>
-            <svg id="icon-moon" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 block dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
-            </svg>
-          </button>
-
-          <!-- Backup / Settings Menu Button -->
-          <button
-            onclick="openBackupModal()"
-            aria-label="Backup & Settings"
-            title="Export / Import Backup"
-            class="p-2 rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-paper-900 text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 transition cursor-pointer"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
-            </svg>
+        <div class="header-actions">
+          <button type="button" class="icon-btn" id="openBackupBtn" title="Export or Import backup">
+            <span>Backup</span>
           </button>
         </div>
       </div>
 
-      <!-- Row 2: Instant Live Search Input -->
-      <div class="relative">
-        <div class="absolute inset-y-0 left-3.5 flex items-center pointer-events-none text-stone-400">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
-          </svg>
+      <div class="search-row">
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input
+            type="search"
+            id="searchInput"
+            class="search-input"
+            placeholder="Search title, author, series, ISBN, or notes..."
+            autocomplete="off"
+          />
+          <button type="button" class="clear-search-btn" id="clearSearchBtn" aria-label="Clear search">✕</button>
         </div>
-        <input
-          id="library-search-input"
-          type="text"
-          autocomplete="off"
-          placeholder="Instant search your books by title, author, ISBN, or notes..."
-          class="w-full pl-10 pr-20 py-2.5 rounded-xl bg-white dark:bg-paper-900 border border-stone-200 dark:border-stone-800 text-sm text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-emerald-600/40 focus:border-emerald-600 transition shadow-xs"
-        />
-        <div class="absolute inset-y-0 right-2 flex items-center gap-1">
-          <kbd class="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-semibold text-stone-400 bg-stone-100 dark:bg-stone-800 rounded border border-stone-200 dark:border-stone-700">/</kbd>
-          <button
-            id="clear-search-btn"
-            onclick="clearLibrarySearch()"
-            aria-label="Clear Search"
-            class="hidden p-1.5 rounded-lg text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 transition cursor-pointer"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-            </svg>
-          </button>
-        </div>
-      </div>
-
-      <!-- Row 3: Filter Pills + Sort Dropdown -->
-      <div class="flex items-center justify-between gap-2 mt-3">
-        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5" id="status-filter-pills">
-          <button data-filter="ALL" onclick="setStatusFilter('ALL')" class="filter-pill px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition cursor-pointer bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900">
-            All <span id="count-all" class="opacity-75 ml-0.5">0</span>
-          </button>
-          <button data-filter="Read" onclick="setStatusFilter('Read')" class="filter-pill px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition cursor-pointer bg-stone-200/70 text-stone-700 hover:bg-stone-200 dark:bg-stone-800/80 dark:text-stone-300 dark:hover:bg-stone-800">
-            Read <span id="count-read" class="opacity-75 ml-0.5">0</span>
-          </button>
-          <button data-filter="Reading" onclick="setStatusFilter('Reading')" class="filter-pill px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition cursor-pointer bg-stone-200/70 text-stone-700 hover:bg-stone-200 dark:bg-stone-800/80 dark:text-stone-300 dark:hover:bg-stone-800">
-            Reading <span id="count-reading" class="opacity-75 ml-0.5">0</span>
-          </button>
-          <button data-filter="Want to Read" onclick="setStatusFilter('Want to Read')" class="filter-pill px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition cursor-pointer bg-stone-200/70 text-stone-700 hover:bg-stone-200 dark:bg-stone-800/80 dark:text-stone-300 dark:hover:bg-stone-800">
-            Want to Read <span id="count-want" class="opacity-75 ml-0.5">0</span>
-          </button>
-        </div>
-
-        <select
-          id="sort-select"
-          onchange="setSortOrder(this.value)"
-          aria-label="Sort Books"
-          class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-paper-900 border border-stone-200 dark:border-stone-800 text-stone-700 dark:text-stone-300 focus:outline-none focus:ring-2 focus:ring-emerald-600/40 cursor-pointer shrink-0"
-        >
-          <option value="recent">Recently Added</option>
-          <option value="title">Title A–Z</option>
-          <option value="author">Author A–Z</option>
-          <option value="rating">Highest Rated</option>
-        </select>
+        <button type="button" class="btn btn-scan desktop-only-btn" id="openScannerDesktopBtn">
+          <span>📷 Scan ISBN</span>
+        </button>
+        <button type="button" class="btn btn-primary desktop-only-btn" id="openAddDesktopBtn">
+          <span>+ Add Book</span>
+        </button>
       </div>
     </div>
   </header>
 
-  <!-- Main Library Content -->
-  <main class="max-w-5xl mx-auto px-4 pt-4">
-    <!-- Sample Data Banner (Dismissible, shown only when sample books are present) -->
-    <div id="sample-banner" class="hidden mb-4 p-3 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/60 flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-2 text-xs sm:text-sm text-amber-900 dark:text-amber-200">
-        <span class="text-base">📚</span>
-        <span>Showing <strong>3 sample books</strong> so you can test search and filtering right away.</span>
+  <main class="container">
+    <div class="toolbar">
+      <div class="pills" id="statusPills">
+        <button type="button" class="pill active" data-status="all">All <span class="pill-count" id="countAll">0</span></button>
+        <button type="button" class="pill" data-status="read">Read <span class="pill-count" id="countRead">0</span></button>
+        <button type="button" class="pill" data-status="reading">Reading <span class="pill-count" id="countReading">0</span></button>
+        <button type="button" class="pill" data-status="want">Want to Read <span class="pill-count" id="countWant">0</span></button>
       </div>
-      <div class="flex items-center gap-2">
-        <button onclick="clearSampleBooks()" class="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold transition cursor-pointer">
-          Clear Samples
-        </button>
-        <button onclick="dismissSampleBanner()" class="px-2 py-1 rounded-lg text-amber-800 dark:text-amber-300 hover:bg-amber-200/50 dark:hover:bg-amber-900/50 text-xs font-medium transition cursor-pointer">
-          Keep
-        </button>
+
+      <div class="controls-right">
+        <select id="groupSelect" class="select-control" aria-label="Group books">
+          <option value="none">Group: None</option>
+          <option value="series">Group: Series</option>
+          <option value="author">Group: Author</option>
+        </select>
+
+        <select id="sortSelect" class="select-control" aria-label="Sort books">
+          <option value="recent">Sort: Recently Added</option>
+          <option value="seriesOrder">Sort: Series #</option>
+          <option value="title">Sort: Title (A–Z)</option>
+          <option value="author">Sort: Author (A–Z)</option>
+          <option value="rating">Sort: Highest Rated</option>
+          <option value="dateRead">Sort: Date Read</option>
+        </select>
       </div>
     </div>
 
-    <!-- Compact Stats Strip -->
-    <div class="grid grid-cols-3 gap-2.5 mb-5">
-      <div class="bg-white dark:bg-paper-900 border border-stone-200/80 dark:border-stone-800/80 rounded-2xl px-3.5 py-2.5 flex items-center justify-between">
-        <div>
-          <p class="text-[11px] font-medium text-stone-500 dark:text-stone-400 uppercase tracking-wider">Total Books</p>
-          <p id="stat-total" class="text-lg sm:text-xl font-bold text-stone-900 dark:text-stone-100 mt-0.5">0</p>
-        </div>
-        <div class="w-8 h-8 rounded-xl bg-stone-100 dark:bg-stone-800 flex items-center justify-center text-stone-600 dark:text-stone-300">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/></svg>
-        </div>
-      </div>
-
-      <div class="bg-white dark:bg-paper-900 border border-stone-200/80 dark:border-stone-800/80 rounded-2xl px-3.5 py-2.5 flex items-center justify-between">
-        <div>
-          <p class="text-[11px] font-medium text-stone-500 dark:text-stone-400 uppercase tracking-wider">Books Read</p>
-          <p id="stat-read" class="text-lg sm:text-xl font-bold text-emerald-700 dark:text-emerald-400 mt-0.5">0</p>
-        </div>
-        <div class="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 flex items-center justify-center text-emerald-700 dark:text-emerald-400">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
-        </div>
-      </div>
-
-      <div class="bg-white dark:bg-paper-900 border border-stone-200/80 dark:border-stone-800/80 rounded-2xl px-3.5 py-2.5 flex items-center justify-between">
-        <div>
-          <p class="text-[11px] font-medium text-stone-500 dark:text-stone-400 uppercase tracking-wider">Pages Read</p>
-          <p id="stat-pages" class="text-lg sm:text-xl font-bold text-stone-900 dark:text-stone-100 mt-0.5">0</p>
-        </div>
-        <div class="w-8 h-8 rounded-xl bg-amber-50 dark:bg-amber-950/60 flex items-center justify-center text-amber-700 dark:text-amber-400">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-        </div>
-      </div>
-    </div>
-
-    <!-- Books Grid -->
-    <div id="books-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
-
-    <!-- Empty State -->
-    <div id="empty-state" class="hidden text-center py-16 px-4">
-      <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-stone-100 dark:bg-stone-800/80 flex items-center justify-center text-stone-400">
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-          <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
-        </svg>
-      </div>
-      <h3 id="empty-title" class="font-serif text-lg font-bold text-stone-900 dark:text-stone-100">Your shelf is empty</h3>
-      <p id="empty-desc" class="text-sm text-stone-500 dark:text-stone-400 max-w-sm mx-auto mt-1 mb-5">
-        Scan the ISBN barcode on the back of a book or search by title to log your first read in seconds.
-      </p>
-      <div class="flex flex-wrap items-center justify-center gap-2.5">
-        <button onclick="openScannerModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold shadow-sm transition cursor-pointer">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="8" x2="7" y2="16"/><line x1="11" y1="8" x2="11" y2="16"/><line x1="15" y1="8" x2="15" y2="16"/><line x1="18" y1="8" x2="18" y2="16"/></svg>
-          Scan ISBN Barcode
-        </button>
-        <button onclick="openQuickAddModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white dark:bg-paper-900 border border-stone-200 dark:border-stone-700 hover:bg-stone-50 dark:hover:bg-stone-800 text-stone-800 dark:text-stone-200 text-sm font-semibold transition cursor-pointer">
-          Search or Add Manually
-        </button>
-      </div>
-    </div>
+    <div id="bookList"></div>
   </main>
 
-  <!-- Floating Bottom Action Bar for One-Handed Mobile Speed -->
-  <div class="fixed bottom-5 right-5 z-30 flex items-center gap-2.5 sm:hidden">
-    <button
-      onclick="openQuickAddModal()"
-      aria-label="Search or Add Book"
-      class="w-12 h-12 rounded-2xl bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 shadow-lg flex items-center justify-center active:scale-95 transition cursor-pointer"
-    >
-      <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-    </button>
-    <button
-      onclick="openScannerModal()"
-      aria-label="Scan Barcode"
-      class="h-12 px-4 rounded-2xl bg-emerald-700 text-white shadow-lg shadow-emerald-900/25 flex items-center gap-2 font-semibold text-sm active:scale-95 transition cursor-pointer"
-    >
-      <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="8" x2="7" y2="16"/><line x1="11" y1="8" x2="11" y2="16"/><line x1="15" y1="8" x2="15" y2="16"/><line x1="18" y1="8" x2="18" y2="16"/></svg>
-      <span>Scan</span>
-    </button>
+  <div class="mobile-fab-bar">
+    <button type="button" class="btn btn-scan" id="openScannerMobileBtn">📷 Scan ISBN</button>
+    <button type="button" class="btn btn-primary" id="openAddMobileBtn">+ Add Book</button>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- MODAL 1: ISBN BARCODE SCANNER (LIVE CAMERA + PHOTO SNAP + DEMO SCAN)  -->
-  <!-- ===================================================================== -->
-  <div id="scanner-modal" class="fixed inset-0 z-50 hidden bg-stone-950/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white dark:bg-paper-900 w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl border border-stone-200 dark:border-stone-800 shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
-      <!-- Modal Header -->
-      <div class="px-5 py-4 border-b border-stone-200 dark:border-stone-800 flex items-center justify-between">
-        <div>
-          <h2 class="font-serif text-lg font-bold text-stone-900 dark:text-stone-100">Scan Book Barcode</h2>
-          <p class="text-xs text-stone-500 dark:text-stone-400">Point camera at the ISBN barcode on the back cover</p>
-        </div>
-        <button onclick="closeScannerModal()" class="p-2 rounded-xl text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 transition cursor-pointer">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        </button>
+  <!-- Add / Edit Book Modal -->
+  <div class="modal-backdrop" id="bookModal" role="dialog" aria-modal="true" aria-labelledby="bookModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="bookModalTitle">Add Book</h2>
+        <button type="button" class="close-btn" id="closeBookModalBtn" aria-label="Close">✕</button>
       </div>
 
-      <!-- Scanner Body -->
-      <div class="p-5 overflow-y-auto space-y-4">
-        <!-- Camera Viewport -->
-        <div class="relative w-full aspect-[4/3] bg-stone-950 rounded-2xl overflow-hidden flex items-center justify-center border border-stone-800">
-          <div id="qr-reader" class="w-full h-full"></div>
+      <form id="bookForm" class="modal-body">
+        <input type="hidden" id="bookId" />
+        <input type="hidden" id="bookCover" />
 
-          <!-- Targeting Reticle Overlay -->
-          <div id="scanner-overlay" class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-            <div class="relative w-64 h-36 border-2 border-emerald-400/80 rounded-2xl shadow-[0_0_0_9999px_rgba(0,0,0,0.45)]">
-              <div class="scanner-laser absolute left-2 right-2 h-0.5 bg-emerald-400 shadow-[0_0_8px_#34d399]"></div>
-            </div>
-            <span class="mt-3 px-3 py-1 rounded-full bg-black/70 text-white text-[11px] font-medium">
-              Align ISBN-13 / ISBN-10 barcode inside box
-            </span>
+        <div class="lookup-box">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+            <strong style="font-size:13px; color:#1e3a8a;">⚡ Quick Online Lookup (Title, Author, or ISBN)</strong>
+            <button type="button" class="mini-btn" id="openScannerFromFormBtn">📷 Scan Barcode</button>
           </div>
-
-          <!-- Camera Status / Fallback Prompt -->
-          <div id="camera-status-box" class="hidden absolute inset-0 bg-stone-900/95 p-5 flex flex-col items-center justify-center text-center">
-            <div class="w-12 h-12 rounded-2xl bg-amber-500/20 text-amber-400 flex items-center justify-center mb-3">
-              <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
-            </div>
-            <p id="camera-error-msg" class="text-sm font-semibold text-white mb-1">Camera access unavailable here</p>
-            <p class="text-xs text-stone-400 max-w-xs mb-4">
-              Take a photo of the barcode below or type the ISBN digits directly.
-            </p>
-            <label class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer transition">
-              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
-              <span>Snap / Upload Barcode Photo</span>
-              <input type="file" accept="image/*" capture="environment" onchange="handleBarcodeImageUpload(event)" class="hidden" />
-            </label>
+          <div class="lookup-row">
+            <input type="text" id="lookupQuery" placeholder="Type a book title, author, or ISBN..." />
+            <button type="button" class="btn btn-primary btn-sm" id="lookupSearchBtn">Find</button>
           </div>
+          <div id="lookupStatus" style="font-size:12px; color:#1e40af;"></div>
+          <div id="lookupResults" class="lookup-results"></div>
         </div>
 
-        <!-- Photo Scan & Manual ISBN Bar -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <label class="flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-800/60 hover:bg-stone-100 dark:hover:bg-stone-800 text-xs font-semibold text-stone-700 dark:text-stone-200 cursor-pointer transition">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
-            <span>Scan from Photo</span>
-            <input type="file" accept="image/*" capture="environment" onchange="handleBarcodeImageUpload(event)" class="hidden" />
-          </label>
-
-          <form onsubmit="handleManualIsbnSubmit(event)" class="flex gap-1.5">
-            <input
-              id="manual-isbn-input"
-              type="text"
-              inputmode="numeric"
-              placeholder="Or type ISBN (e.g. 9780441172719)"
-              class="w-full px-3 py-2 rounded-xl bg-white dark:bg-paper-950 border border-stone-200 dark:border-stone-700 text-xs text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-emerald-600/40"
-            />
-            <button type="submit" class="px-3 py-2 rounded-xl bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 text-xs font-semibold shrink-0 cursor-pointer">
-              Go
-            </button>
-          </form>
+        <div class="field-group">
+          <label for="bookTitle">Title *</label>
+          <input type="text" id="bookTitle" required placeholder="e.g. Leviathan Wakes" />
         </div>
 
-        <!-- Instant Demo Scan Chips (Great for testing without a physical book) -->
-        <div class="pt-2 border-t border-stone-200/80 dark:border-stone-800">
-          <p class="text-[11px] font-semibold uppercase tracking-wider text-stone-400 mb-2">Test Instant ISBN Lookup (Demo Barcodes):</p>
-          <div class="flex flex-wrap gap-1.5">
-            <button type="button" onclick="triggerIsbnLookup('9780441172719')" class="px-2.5 py-1.5 rounded-lg bg-stone-100 hover:bg-emerald-50 dark:bg-stone-800 dark:hover:bg-emerald-950/60 text-stone-700 dark:text-stone-300 hover:text-emerald-700 dark:hover:text-emerald-300 text-xs font-medium transition cursor-pointer">
-              Dune (9780441172719)
-            </button>
-            <button type="button" onclick="triggerIsbnLookup('9780735211292')" class="px-2.5 py-1.5 rounded-lg bg-stone-100 hover:bg-emerald-50 dark:bg-stone-800 dark:hover:bg-emerald-950/60 text-stone-700 dark:text-stone-300 hover:text-emerald-700 dark:hover:text-emerald-300 text-xs font-medium transition cursor-pointer">
-              Atomic Habits (9780735211292)
-            </button>
-            <button type="button" onclick="triggerIsbnLookup('9780593135204')" class="px-2.5 py-1.5 rounded-lg bg-stone-100 hover:bg-emerald-50 dark:bg-stone-800 dark:hover:bg-emerald-950/60 text-stone-700 dark:text-stone-300 hover:text-emerald-700 dark:hover:text-emerald-300 text-xs font-medium transition cursor-pointer">
-              Project Hail Mary (9780593135204)
-            </button>
+        <div class="field-group">
+          <label for="bookAuthor">Author(s)</label>
+          <input type="text" id="bookAuthor" placeholder="e.g. James S. A. Corey" />
+        </div>
+
+        <div class="series-row">
+          <div class="field-group">
+            <label for="bookSeries">Series Name</label>
+            <input type="text" id="bookSeries" list="seriesSuggestions" placeholder="e.g. The Expanse" />
+            <datalist id="seriesSuggestions"></datalist>
+          </div>
+
+          <div class="field-group">
+            <label for="bookSeriesNum">Book #</label>
+            <input type="text" id="bookSeriesNum" inputmode="decimal" placeholder="e.g. 1 or 2.5" />
           </div>
         </div>
 
-        <!-- Lookup Loading Indicator -->
-        <div id="scanner-loading" class="hidden p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 flex items-center gap-3 text-xs font-medium text-emerald-800 dark:text-emerald-200">
-          <svg class="animate-spin h-4 w-4 text-emerald-600 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
-          </svg>
-          <span id="scanner-loading-text">Fetching book details...</span>
+        <div class="field-row">
+          <div class="field-group">
+            <label for="bookStatus">Status</label>
+            <select id="bookStatus">
+              <option value="read">Read</option>
+              <option value="reading">Reading</option>
+              <option value="want">Want to Read</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="bookDateRead">Date Read</label>
+            <input type="date" id="bookDateRead" />
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field-group">
+            <label for="bookIsbn">ISBN</label>
+            <input type="text" id="bookIsbn" inputmode="numeric" placeholder="978..." />
+          </div>
+
+          <div class="field-group">
+            <label for="bookPages">Pages</label>
+            <input type="number" id="bookPages" min="1" placeholder="577" />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label>Rating</label>
+          <div class="stars" id="formRatingStars">
+            <button type="button" class="star-btn" data-star="1">★</button>
+            <button type="button" class="star-btn" data-star="2">★</button>
+            <button type="button" class="star-btn" data-star="3">★</button>
+            <button type="button" class="star-btn" data-star="4">★</button>
+            <button type="button" class="star-btn" data-star="5">★</button>
+            <button type="button" class="mini-btn" id="clearRatingBtn" style="margin-left:6px;">Clear</button>
+          </div>
+          <input type="hidden" id="bookRating" value="0" />
+        </div>
+
+        <div class="field-group">
+          <label for="bookNotes">Notes / Takeaway</label>
+          <textarea id="bookNotes" placeholder="Quick thoughts, who recommended it, or favorite quotes..."></textarea>
+        </div>
+      </form>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-danger btn-sm" id="deleteBookBtn" style="display:none;">Delete</button>
+        <div style="display:flex; gap:8px; margin-left:auto;">
+          <button type="button" class="btn btn-secondary btn-sm" id="cancelBookBtn">Cancel</button>
+          <button type="submit" form="bookForm" class="btn btn-primary btn-sm" id="saveBookBtn">Save Book</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- MODAL 2: QUICK ONLINE SEARCH + MANUAL ADD / EDIT BOOK                 -->
-  <!-- ===================================================================== -->
-  <div id="book-modal" class="fixed inset-0 z-50 hidden bg-stone-950/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white dark:bg-paper-900 w-full sm:max-w-xl rounded-t-3xl sm:rounded-3xl border border-stone-200 dark:border-stone-800 shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
-      <!-- Header -->
-      <div class="px-5 py-4 border-b border-stone-200 dark:border-stone-800 flex items-center justify-between">
-        <h2 id="book-modal-title" class="font-serif text-lg font-bold text-stone-900 dark:text-stone-100">Add a Book</h2>
-        <button onclick="closeBookModal()" class="p-2 rounded-xl text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 transition cursor-pointer">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        </button>
+  <!-- Barcode Scanner Modal -->
+  <div class="modal-backdrop" id="scannerModal" role="dialog" aria-modal="true" aria-labelledby="scannerModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="scannerModalTitle">Scan Book ISBN Barcode</h2>
+        <button type="button" class="close-btn" id="closeScannerModalBtn" aria-label="Close">✕</button>
       </div>
 
-      <!-- Body -->
-      <div class="p-5 overflow-y-auto space-y-5">
-        <!-- Quick Online Search Box (Hidden when editing an existing book) -->
-        <div id="online-search-section" class="space-y-2.5">
-          <label class="block text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">
-            Fast Auto-Fill (Search Title, Author, or ISBN)
-          </label>
-          <div class="flex gap-2">
-            <div class="relative flex-1">
-              <input
-                id="online-query-input"
-                type="text"
-                placeholder="Type book title or author..."
-                class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 dark:bg-paper-950 border border-stone-200 dark:border-stone-700 text-sm text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-emerald-600/40"
-              />
-            </div>
-            <button
-              type="button"
-              onclick="searchOnlineBooks()"
-              id="online-search-btn"
-              class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold shrink-0 transition cursor-pointer"
-            >
-              Find
-            </button>
-          </div>
-
-          <!-- Online Results List -->
-          <div id="online-results-container" class="hidden space-y-2 max-h-60 overflow-y-auto pr-1 pt-1"></div>
-        </div>
-
-        <!-- Divider -->
-        <div id="form-divider" class="relative flex py-1 items-center">
-          <div class="flex-grow border-t border-stone-200 dark:border-stone-800"></div>
-          <span class="shrink mx-3 text-[11px] font-semibold uppercase tracking-wider text-stone-400">Book Details</span>
-          <div class="flex-grow border-t border-stone-200 dark:border-stone-800"></div>
-        </div>
-
-        <!-- Duplicate Warning Banner -->
-        <div id="duplicate-warning" class="hidden p-3 rounded-xl bg-amber-50 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-700 text-xs text-amber-900 dark:text-amber-200 flex items-center gap-2">
-          <span class="text-base">⚠️</span>
-          <span><strong>Already in your library!</strong> You can still save if you want a second copy, or cancel.</span>
-        </div>
-
-        <!-- Book Form -->
-        <form id="book-form" onsubmit="saveBookForm(event)" class="space-y-3.5">
-          <input type="hidden" id="form-book-id" />
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Title *</label>
-              <input id="form-title" type="text" required placeholder="e.g. The Hobbit" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-paper-950 border border-stone-200 dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/40" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Author *</label>
-              <input id="form-author" type="text" required placeholder="e.g. J.R.R. Tolkien" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-paper-950 border border-stone-200 dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/40" />
-            </div>
-          </div>
-
-          <div class="grid grid-cols-3 gap-2.5">
-            <div>
-              <label class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Status</label>
-              <select id="form-status" class="w-full px-2.5 py-2 rounded-xl bg-white dark:bg-paper-950 border border-stone-200 dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/40">
-                <option value="Read">Read</option>
-                <option value="Reading">Reading</option>
-                <option value="Want to Read">Want to Read</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Pages</label>
-              <input id="form-pages" type="number" min="0" placeholder="320" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-paper-950 border border-stone-200 dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/40" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Date Finished</label>
-              <input id="form-date" type="date" class="w-full px-2.5 py-2 rounded-xl bg-white dark:bg-paper-950 border border-stone-200 dark:border-stone-700 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/40" />
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
-            <div>
-              <label class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Your Rating</label>
-              <div id="form-rating-stars" class="flex items-center gap-1">
-                <!-- Stars injected by JS -->
-              </div>
-              <input type="hidden" id="form-rating" value="0" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">ISBN</label>
-              <input id="form-isbn" type="text" placeholder="Optional 10 or 13 digits" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-paper-950 border border-stone-200 dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/40" />
-            </div>
-          </div>
-
-          <div>
-            <label class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Cover Image URL (Auto-filled on search/scan)</label>
-            <input id="form-cover" type="url" placeholder="https://..." class="w-full px-3 py-2 rounded-xl bg-white dark:bg-paper-950 border border-stone-200 dark:border-stone-700 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-600/40" />
-          </div>
-
-          <div>
-            <label class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Personal Notes / Takeaways</label>
-            <textarea id="form-notes" rows="2" placeholder="Favorite quotes, who recommended it, thoughts..." class="w-full px-3 py-2 rounded-xl bg-white dark:bg-paper-950 border border-stone-200 dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/40"></textarea>
-          </div>
-
-          <div class="pt-2 flex items-center justify-end gap-2">
-            <button type="button" onclick="closeBookModal()" class="px-4 py-2.5 rounded-xl border border-stone-200 dark:border-stone-700 text-stone-700 dark:text-stone-300 text-sm font-semibold hover:bg-stone-100 dark:hover:bg-stone-800 transition cursor-pointer">
-              Cancel
-            </button>
-            <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold shadow-sm transition cursor-pointer">
-              Save Book
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
-  </div>
-
-  <!-- ===================================================================== -->
-  <!-- MODAL 3: BACKUP, EXPORT & IMPORT (JSON / CSV)                         -->
-  <!-- ===================================================================== -->
-  <div id="backup-modal" class="fixed inset-0 z-50 hidden bg-stone-950/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white dark:bg-paper-900 w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl border border-stone-200 dark:border-stone-800 shadow-2xl overflow-hidden">
-      <div class="px-5 py-4 border-b border-stone-200 dark:border-stone-800 flex items-center justify-between">
-        <div>
-          <h2 class="font-serif text-lg font-bold text-stone-900 dark:text-stone-100">Backup & Portability</h2>
-          <p class="text-xs text-stone-500 dark:text-stone-400">Your books live 100% locally on this device</p>
-        </div>
-        <button onclick="closeBackupModal()" class="p-2 rounded-xl text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 transition cursor-pointer">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        </button>
-      </div>
-
-      <div class="p-5 space-y-4">
-        <div class="p-3.5 rounded-2xl bg-stone-50 dark:bg-paper-950 border border-stone-200/80 dark:border-stone-800 text-xs text-stone-600 dark:text-stone-300 leading-relaxed">
-          <strong>Tip for iPhone / Android:</strong> Open this page in Safari or Chrome and tap <strong>Share → Add to Home Screen</strong> to install QuickShelf as a standalone app.
-        </div>
-
-        <div class="space-y-2">
-          <p class="text-xs font-bold uppercase tracking-wider text-stone-400">Export Your Library</p>
-          <div class="grid grid-cols-2 gap-2.5">
-            <button onclick="exportLibraryJSON()" class="flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 text-xs font-semibold hover:opacity-90 transition cursor-pointer">
-              Download JSON
-            </button>
-            <button onclick="exportLibraryCSV()" class="flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-paper-900 text-stone-800 dark:text-stone-200 text-xs font-semibold hover:bg-stone-50 dark:hover:bg-stone-800 transition cursor-pointer">
-              Download CSV
-            </button>
+      <div class="modal-body">
+        <div class="scanner-stage" id="scannerStage">
+          <video id="scannerVideo" playsinline muted autoplay></video>
+          <div class="scan-reticle"></div>
+          <div id="scannerOverlayMsg" style="position:relative; z-index:2; padding:12px; text-align:center; font-size:13px;">
+            Starting camera...
           </div>
         </div>
 
-        <div class="space-y-2 pt-2 border-t border-stone-200 dark:border-stone-800">
-          <p class="text-xs font-bold uppercase tracking-wider text-stone-400">Restore / Merge Backup (JSON)</p>
-          <label class="flex items-center justify-center gap-2 w-full px-4 py-3 rounded-xl border-2 border-dashed border-stone-300 dark:border-stone-700 hover:border-emerald-600 dark:hover:border-emerald-500 text-xs font-semibold text-stone-700 dark:text-stone-300 cursor-pointer transition">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-            <span>Select QuickShelf .json file to merge</span>
-            <input type="file" accept=".json,application/json" onchange="importLibraryJSON(event)" class="hidden" />
+        <div id="scannerStatus" class="status-note">
+          Point your camera at the ISBN barcode on the back cover of the book.
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <label class="btn btn-secondary btn-sm" style="cursor:pointer; text-transform:none; letter-spacing:0; font-size:13px;">
+            📸 Scan from Photo
+            <input type="file" id="photoBarcodeInput" accept="image/*" capture="environment" style="display:none;" />
           </label>
         </div>
+
+        <div class="field-group">
+          <label for="manualIsbnInput">Or Type / Paste ISBN Manually</label>
+          <div class="lookup-row">
+            <input type="text" id="manualIsbnInput" inputmode="numeric" placeholder="Enter 10- or 13-digit ISBN" />
+            <button type="button" class="btn btn-primary btn-sm" id="lookupManualIsbnBtn">Look Up</button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- MODAL 4: CUSTOM DELETE CONFIRMATION (NEVER USING NATIVE CONFIRM())    -->
-  <!-- ===================================================================== -->
-  <div id="delete-modal" class="fixed inset-0 z-50 hidden bg-stone-950/75 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-paper-900 w-full max-w-sm rounded-3xl border border-stone-200 dark:border-stone-800 shadow-2xl p-5 text-center space-y-4">
-      <div class="w-12 h-12 mx-auto rounded-2xl bg-red-50 dark:bg-red-950/60 text-red-600 dark:text-red-400 flex items-center justify-center">
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+  <!-- Backup / Export / Import Modal -->
+  <div class="modal-backdrop" id="backupModal" role="dialog" aria-modal="true" aria-labelledby="backupModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="backupModalTitle">Backup & Library Data</h2>
+        <button type="button" class="close-btn" id="closeBackupModalBtn" aria-label="Close">✕</button>
       </div>
-      <div>
-        <h3 class="font-serif text-lg font-bold text-stone-900 dark:text-stone-100">Remove this book?</h3>
-        <p id="delete-book-name" class="text-xs text-stone-500 dark:text-stone-400 mt-1">This will remove the book from your local shelf.</p>
-      </div>
-      <div class="flex items-center gap-2.5 pt-1">
-        <button onclick="closeDeleteModal()" class="flex-1 py-2.5 rounded-xl border border-stone-200 dark:border-stone-700 text-xs font-semibold text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 transition cursor-pointer">
-          Keep It
-        </button>
-        <button id="confirm-delete-btn" class="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold transition cursor-pointer">
-          Remove
-        </button>
+
+      <div class="modal-body">
+        <p style="margin:0; font-size:14px; color:#334155;">
+          Your books are stored locally in this browser on this device. Export a backup file anytime to save a copy or transfer between devices.
+        </p>
+
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button type="button" class="btn btn-primary btn-sm" id="exportJsonBtn">⬇️ Export JSON Backup</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="exportCsvBtn">⬇️ Export CSV</button>
+          <label class="btn btn-secondary btn-sm" style="cursor:pointer; text-transform:none; letter-spacing:0; font-size:13px;">
+            ⬆️ Import JSON Backup
+            <input type="file" id="importJsonInput" accept=".json,application/json" style="display:none;" />
+          </label>
+        </div>
+
+        <div class="status-note">
+          <strong>Series & Page Counts Tip:</strong> If a book lookup doesn't include page count or series info, you can enter it directly in the Add/Edit form. Grouping by <strong>Series</strong> highlights unread books in each series.
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- APPLICATION JAVASCRIPT                                                -->
-  <!-- ===================================================================== -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
   <script>
-    // -------------------------------------------------------------------------
-    // 1. STATE & CONSTANTS
-    // -------------------------------------------------------------------------
-    const STORAGE_KEY = 'quickshelf_books_v1';
-    const INIT_FLAG_KEY = 'quickshelf_initialized_v1';
-    const BANNER_DISMISSED_KEY = 'quickshelf_sample_banner_dismissed_v1';
-    const THEME_KEY = 'quickshelf_theme_v1';
+    (function () {
+      const STORAGE_KEY = 'quickshelf_books_v1';
 
-    let books = [];
-    let currentFilter = 'ALL';
-    let currentSort = 'recent';
-    let searchQuery = '';
-    let html5QrCode = null;
-    let isScannerRunning = false;
-    let pendingDeleteId = null;
+      let books = loadBooks();
+      let activeStatus = 'all';
+      let groupBy = 'none';
+      let sortBy = 'recent';
+      let searchQuery = '';
+      const collapsedGroups = new Set();
 
-    // Sample books pre-populated on very first launch
-    const SAMPLE_BOOKS = [
-      {
-        id: 'sample-1',
-        title: 'Project Hail Mary',
-        author: 'Andy Weir',
-        isbn: '9780593135204',
-        pages: 496,
-        status: 'Read',
-        rating: 5,
-        dateFinished: '2026-10-14',
-        cover: 'https://covers.openlibrary.org/b/isbn/9780593135204-M.jpg',
-        notes: 'Incredible sci-fi problem solving and friendship. Rocky is unforgettable.',
-        createdAt: Date.now() - 86400000 * 3,
-        isSample: true
-      },
-      {
-        id: 'sample-2',
-        title: 'Atomic Habits',
-        author: 'James Clear',
-        isbn: '9780735211292',
-        pages: 320,
-        status: 'Read',
-        rating: 4,
-        dateFinished: '2026-08-22',
-        cover: 'https://covers.openlibrary.org/b/isbn/9780735211292-M.jpg',
-        notes: '1% better every day. Make good habits obvious, attractive, easy, and satisfying.',
-        createdAt: Date.now() - 86400000 * 12,
-        isSample: true
-      },
-      {
-        id: 'sample-3',
-        title: 'Dune',
-        author: 'Frank Herbert',
-        isbn: '9780441172719',
-        pages: 688,
-        status: 'Reading',
-        rating: 5,
-        dateFinished: '',
-        cover: 'https://covers.openlibrary.org/b/isbn/9780441172719-M.jpg',
-        notes: 'Currently halfway through—world-building on Arrakis is unmatched.',
-        createdAt: Date.now() - 86400000 * 1,
-        isSample: true
-      }
-    ];
+      let cameraStream = null;
+      let scanFrameId = null;
+      let barcodeDetector = null;
+      let zxingReader = null;
+      let isHandlingScan = false;
 
-    // -------------------------------------------------------------------------
-    // 2. INITIALIZATION & THEME
-    // -------------------------------------------------------------------------
-    function initApp() {
-      initTheme();
-      loadBooksFromStorage();
-      setupKeyboardShortcuts();
-      setupSearchInput();
-      renderRatingStarsInput(0);
-      renderLibrary();
-    }
+      const bookListEl = document.getElementById('bookList');
+      const searchInputEl = document.getElementById('searchInput');
+      const clearSearchBtn = document.getElementById('clearSearchBtn');
+      const groupSelectEl = document.getElementById('groupSelect');
+      const sortSelectEl = document.getElementById('sortSelect');
+      const statusPillsEl = document.getElementById('statusPills');
+      const libraryStatsEl = document.getElementById('libraryStats');
 
-    function initTheme() {
-      const savedTheme = localStorage.getItem(THEME_KEY);
-      if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-        document.documentElement.classList.add('dark');
-      } else {
-        document.documentElement.classList.remove('dark');
-      }
-    }
+      const bookModalEl = document.getElementById('bookModal');
+      const bookFormEl = document.getElementById('bookForm');
+      const bookModalTitleEl = document.getElementById('bookModalTitle');
+      const deleteBookBtn = document.getElementById('deleteBookBtn');
 
-    function toggleDarkMode() {
-      const isDark = document.documentElement.classList.toggle('dark');
-      localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
-    }
+      const scannerModalEl = document.getElementById('scannerModal');
+      const scannerVideoEl = document.getElementById('scannerVideo');
+      const scannerOverlayMsgEl = document.getElementById('scannerOverlayMsg');
+      const scannerStatusEl = document.getElementById('scannerStatus');
+      const manualIsbnInputEl = document.getElementById('manualIsbnInput');
+      const photoBarcodeInputEl = document.getElementById('photoBarcodeInput');
 
-    function loadBooksFromStorage() {
-      try {
-        const initialized = localStorage.getItem(INIT_FLAG_KEY);
-        const raw = localStorage.getItem(STORAGE_KEY);
+      const backupModalEl = document.getElementById('backupModal');
+      const importJsonInputEl = document.getElementById('importJsonInput');
+      const toastEl = document.getElementById('toast');
 
-        if (!initialized) {
-          books = [...SAMPLE_BOOKS];
-          localStorage.setItem(INIT_FLAG_KEY, 'true');
-          saveBooksToStorage();
-        } else if (raw) {
-          books = JSON.parse(raw) || [];
-        } else {
-          books = [];
+      function loadBooks() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (err) {
+          console.error('Failed to load books:', err);
+          return [];
         }
-      } catch (err) {
-        console.error('Failed to read localStorage:', err);
-        books = [];
       }
-      updateSampleBannerVisibility();
-    }
 
-    function saveBooksToStorage() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(books));
-      } catch (err) {
-        showToast('Storage full! Export a JSON backup.', 'error');
-      }
-      updateSampleBannerVisibility();
-    }
-
-    function updateSampleBannerVisibility() {
-      const banner = document.getElementById('sample-banner');
-      const hasSamples = books.some(b => b.isSample);
-      const dismissed = localStorage.getItem(BANNER_DISMISSED_KEY) === 'true';
-      if (hasSamples && !dismissed) {
-        banner.classList.remove('hidden');
-      } else {
-        banner.classList.add('hidden');
-      }
-    }
-
-    function clearSampleBooks() {
-      books = books.filter(b => !b.isSample);
-      saveBooksToStorage();
-      renderLibrary();
-      showToast('Sample books cleared!', 'success');
-    }
-
-    function dismissSampleBanner() {
-      localStorage.setItem(BANNER_DISMISSED_KEY, 'true');
-      updateSampleBannerVisibility();
-    }
-
-    // -------------------------------------------------------------------------
-    // 3. SEARCH, FILTER, SORT & KEYBOARD SHORTCUTS
-    // -------------------------------------------------------------------------
-    function setupSearchInput() {
-      const input = document.getElementById('library-search-input');
-      const clearBtn = document.getElementById('clear-search-btn');
-
-      input.addEventListener('input', (e) => {
-        searchQuery = e.target.value.trim().toLowerCase();
-        clearBtn.classList.toggle('hidden', searchQuery.length === 0);
-        renderLibrary();
-      });
-
-      // Allow pressing Enter in online search box to search immediately
-      document.getElementById('online-query-input').addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          searchOnlineBooks();
+      function saveBooks() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(books));
+        } catch (err) {
+          showToast('Storage full or blocked in this browser');
         }
-      });
-    }
-
-    function clearLibrarySearch() {
-      const input = document.getElementById('library-search-input');
-      input.value = '';
-      searchQuery = '';
-      document.getElementById('clear-search-btn').classList.add('hidden');
-      input.focus();
-      renderLibrary();
-    }
-
-    function setStatusFilter(status) {
-      currentFilter = status;
-      document.querySelectorAll('.filter-pill').forEach(btn => {
-        const active = btn.dataset.filter === status;
-        if (active) {
-          btn.className = 'filter-pill px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition cursor-pointer bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900';
-        } else {
-          btn.className = 'filter-pill px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition cursor-pointer bg-stone-200/70 text-stone-700 hover:bg-stone-200 dark:bg-stone-800/80 dark:text-stone-300 dark:hover:bg-stone-800';
-        }
-      });
-      renderLibrary();
-    }
-
-    function setSortOrder(sortVal) {
-      currentSort = sortVal;
-      renderLibrary();
-    }
-
-    function setupKeyboardShortcuts() {
-      document.addEventListener('keydown', (e) => {
-        // Press '/' outside inputs to jump straight to instant search
-        if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) {
-          e.preventDefault();
-          document.getElementById('library-search-input').focus();
-        }
-        // Press 'Escape' to close open modals
-        if (e.key === 'Escape') {
-          closeScannerModal();
-          closeBookModal();
-          closeBackupModal();
-          closeDeleteModal();
-        }
-      });
-    }
-
-    // -------------------------------------------------------------------------
-    // 4. RENDER LIBRARY, STATS & GENERATED COVER FALLBACKS
-    // -------------------------------------------------------------------------
-    function renderLibrary() {
-      // Update counts & stats
-      const totalCount = books.length;
-      const readBooks = books.filter(b => b.status === 'Read');
-      const readingBooks = books.filter(b => b.status === 'Reading');
-      const wantBooks = books.filter(b => b.status === 'Want to Read');
-      const totalPagesRead = readBooks.reduce((sum, b) => sum + (parseInt(b.pages, 10) || 0), 0);
-
-      document.getElementById('count-all').textContent = totalCount;
-      document.getElementById('count-read').textContent = readBooks.length;
-      document.getElementById('count-reading').textContent = readingBooks.length;
-      document.getElementById('count-want').textContent = wantBooks.length;
-
-      document.getElementById('stat-total').textContent = totalCount.toLocaleString();
-      document.getElementById('stat-read').textContent = readBooks.length.toLocaleString();
-      document.getElementById('stat-pages').textContent = totalPagesRead.toLocaleString();
-
-      // Filter books
-      let filtered = books.filter(book => {
-        if (currentFilter !== 'ALL' && book.status !== currentFilter) return false;
-        if (!searchQuery) return true;
-
-        const haystack = [
-          book.title,
-          book.author,
-          book.isbn,
-          book.notes,
-          book.status
-        ].join(' ').toLowerCase();
-
-        return haystack.includes(searchQuery);
-      });
-
-      // Sort books
-      filtered.sort((a, b) => {
-        if (currentSort === 'title') return (a.title || '').localeCompare(b.title || '');
-        if (currentSort === 'author') return (a.author || '').localeCompare(b.author || '');
-        if (currentSort === 'rating') return (b.rating || 0) - (a.rating || 0) || (b.createdAt - a.createdAt);
-        return (b.createdAt || 0) - (a.createdAt || 0);
-      });
-
-      const grid = document.getElementById('books-grid');
-      const emptyState = document.getElementById('empty-state');
-
-      if (filtered.length === 0) {
-        grid.innerHTML = '';
-        emptyState.classList.remove('hidden');
-        if (books.length > 0) {
-          document.getElementById('empty-title').textContent = 'No matching books found';
-          document.getElementById('empty-desc').textContent = 'Try clearing your search filter or switching tabs.';
-        } else {
-          document.getElementById('empty-title').textContent = 'Your shelf is empty';
-          document.getElementById('empty-desc').textContent = 'Scan the ISBN barcode on the back of a book or search by title to log your first read in seconds.';
-        }
-        return;
+        refreshSeriesSuggestions();
+        render();
       }
 
-      emptyState.classList.add('hidden');
-      grid.innerHTML = filtered.map(book => renderBookCard(book)).join('');
-    }
-
-    function getCoverGradient(title) {
-      const palettes = [
-        'from-emerald-700 to-teal-900',
-        'from-amber-700 to-orange-900',
-        'from-slate-700 to-stone-900',
-        'from-indigo-700 to-slate-900',
-        'from-rose-700 to-stone-900',
-        'from-cyan-700 to-slate-900'
-      ];
-      let hash = 0;
-      for (let i = 0; i < (title || '').length; i++) {
-        hash = title.charCodeAt(i) + ((hash << 5) - hash);
+      function refreshSeriesSuggestions() {
+        const dl = document.getElementById('seriesSuggestions');
+        if (!dl) return;
+        const uniqueSeries = [...new Set(books.map(b => (b.series || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+        dl.innerHTML = uniqueSeries.map(s => `<option value="${escapeHtml(s)}"></option>`).join('');
       }
-      return palettes[Math.abs(hash) % palettes.length];
-    }
 
-    function getInitials(title) {
-      return (title || 'BK')
-        .split(/\s+/)
-        .slice(0, 2)
-        .map(w => w[0]?.toUpperCase() || '')
-        .join('');
-    }
-
-    function renderStatusBadge(status) {
-      if (status === 'Read') {
-        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/80 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/70">✓ Read</span>`;
+      function showToast(message) {
+        toastEl.textContent = message;
+        toastEl.classList.add('show');
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => {
+          toastEl.classList.remove('show');
+        }, 2600);
       }
-      if (status === 'Reading') {
-        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-50 text-amber-700 dark:bg-amber-950/80 dark:text-amber-300 border border-amber-200/70 dark:border-amber-800/70">📖 Reading</span>`;
+
+      function normalizeIsbn(val) {
+        return (val || '').replace(/[^0-9Xx]/g, '').toUpperCase();
       }
-      return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-stone-100 text-stone-700 dark:bg-stone-800 dark:text-stone-300 border border-stone-200/70 dark:border-stone-700">🔖 Want to Read</span>`;
-    }
 
-    function renderBookCard(book) {
-      const safeTitle = escapeHtml(book.title);
-      const safeAuthor = escapeHtml(book.author);
-      const safeNotes = escapeHtml(book.notes || '');
-      const gradient = getCoverGradient(book.title);
-      const initials = escapeHtml(getInitials(book.title));
+      function isValidIsbn(isbn) {
+        const clean = normalizeIsbn(isbn);
+        return clean.length === 10 || clean.length === 13;
+      }
 
-      // Interactive 5-star row right on the card for 1-tap rating updates
-      let starsHtml = '';
-      for (let i = 1; i <= 5; i++) {
-        const filled = i <= (book.rating || 0);
-        starsHtml += `
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function statusLabel(status) {
+        if (status === 'read') return 'Read';
+        if (status === 'reading') return 'Reading';
+        return 'Want to Read';
+      }
+
+      function nextStatus(status) {
+        if (status === 'want') return 'reading';
+        if (status === 'reading') return 'read';
+        return 'want';
+      }
+
+      function parseSeriesFromText(rawTitle, subtitle) {
+        const combined = [rawTitle || '', subtitle || ''].join(' ').trim();
+        if (!combined) return { series: '', seriesNum: '' };
+
+        // Matches patterns like: (Series Name, Book 1) or (Series Name #2) or [Series Name 3]
+        const parenMatch = combined.match(/[\(\[]\s*([^()\[\]]+?)\s*(?:,|\s|-|book|bk\.?|#)\s*(\d+(?:\.\d+)?)\s*[\)\]]/i);
+        if (parenMatch) {
+          return {
+            series: parenMatch[1].replace(/(book|bk\.?|series)$/i, '').trim(),
+            seriesNum: parenMatch[2].trim()
+          };
+        }
+
+        // Matches "Title: Series Name #1" or "Title - Book 2 of Series Name"
+        const ofMatch = combined.match(/(?:book|bk\.?)\s*(\d+(?:\.\d+)?)\s+(?:of|in)\s+(?:the\s+)?([^,.;\-\(\)]+)/i);
+        if (ofMatch) {
+          return {
+            series: ofMatch[2].trim(),
+            seriesNum: ofMatch[1].trim()
+          };
+        }
+
+        return { series: '', seriesNum: '' };
+      }
+
+      function seriesNumValue(numStr) {
+        const n = parseFloat(numStr);
+        return Number.isFinite(n) ? n : Number.POSITIVE_INFINITY;
+      }
+
+      function updateCounts() {
+        const total = books.length;
+        const readCount = books.filter(b => b.status === 'read').length;
+        const readingCount = books.filter(b => b.status === 'reading').length;
+        const wantCount = books.filter(b => b.status === 'want').length;
+
+        document.getElementById('countAll').textContent = total;
+        document.getElementById('countRead').textContent = readCount;
+        document.getElementById('countReading').textContent = readingCount;
+        document.getElementById('countWant').textContent = wantCount;
+
+        libraryStatsEl.textContent = `${total} ${total === 1 ? 'book' : 'books'} • ${readCount} read`;
+      }
+
+      function compareBooks(a, b) {
+        if (sortBy === 'seriesOrder') {
+          const sCmp = (a.series || '').localeCompare(b.series || '');
+          if (sCmp !== 0) return sCmp;
+          const nCmp = seriesNumValue(a.seriesNum) - seriesNumValue(b.seriesNum);
+          if (nCmp !== 0) return nCmp;
+          return (a.title || '').localeCompare(b.title || '');
+        }
+        if (sortBy === 'title') return (a.title || '').localeCompare(b.title || '');
+        if (sortBy === 'author') return (a.author || '').localeCompare(b.author || '');
+        if (sortBy === 'rating') return (Number(b.rating) || 0) - (Number(a.rating) || 0);
+        if (sortBy === 'dateRead') return (b.dateRead || '').localeCompare(a.dateRead || '');
+        return (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0);
+      }
+
+      function getFilteredBooks() {
+        const q = searchQuery.trim().toLowerCase();
+        return books.filter(book => {
+          if (activeStatus !== 'all' && book.status !== activeStatus) return false;
+          if (!q) return true;
+          const haystack = [
+            book.title,
+            book.author,
+            book.series,
+            book.isbn,
+            book.notes
+          ].join(' ').toLowerCase();
+          return haystack.includes(q);
+        });
+      }
+
+      function renderBookCard(book) {
+        const rating = Number(book.rating) || 0;
+        const starsHtml = [1, 2, 3, 4, 5].map(n => `
           <button
             type="button"
-            onclick="quickRateBook('${book.id}', ${i})"
-            aria-label="Rate ${i} stars"
-            class="p-0.5 text-sm leading-none transition hover:scale-110 cursor-pointer ${filled ? 'text-amber-400' : 'text-stone-300 dark:text-stone-700 hover:text-amber-300'}"
+            class="star-btn ${n <= rating ? 'active' : ''}"
+            data-action="rate"
+            data-id="${escapeHtml(book.id)}"
+            data-rating="${n}"
+            aria-label="Rate ${n} stars"
           >★</button>
-        `;
-      }
+        `).join('');
 
-      const coverHtml = book.cover
-        ? `<img
-            src="${escapeHtml(book.cover)}"
-            alt="${safeTitle}"
-            loading="lazy"
-            onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
-            class="w-16 h-24 sm:w-20 sm:h-28 object-cover rounded-xl shadow-xs bg-stone-200 dark:bg-stone-800 shrink-0"
-          />
-          <div class="hidden w-16 h-24 sm:w-20 sm:h-28 rounded-xl bg-gradient-to-br ${gradient} text-white p-2 flex flex-col justify-between shrink-0 shadow-xs">
-            <span class="font-serif font-bold text-sm tracking-tight opacity-90">${initials}</span>
-            <span class="text-[9px] leading-tight line-clamp-2 opacity-80">${safeTitle}</span>
-          </div>`
-        : `<div class="w-16 h-24 sm:w-20 sm:h-28 rounded-xl bg-gradient-to-br ${gradient} text-white p-2 flex flex-col justify-between shrink-0 shadow-xs">
-            <span class="font-serif font-bold text-sm tracking-tight opacity-90">${initials}</span>
-            <span class="text-[9px] leading-tight line-clamp-2 opacity-80">${safeTitle}</span>
-          </div>`;
+        const coverHtml = book.cover
+          ? `<img src="${escapeHtml(book.cover)}" alt="" loading="lazy" onerror="this.parentElement.textContent='No Cover'" />`
+          : `<span>${escapeHtml((book.title || 'BOOK').slice(0, 18))}</span>`;
 
-      const metaParts = [];
-      if (book.pages) metaParts.push(`${book.pages}p`);
-      if (book.dateFinished && book.status === 'Read') metaParts.push(`Finished ${book.dateFinished}`);
-      else if (book.isbn) metaParts.push(`ISBN ${escapeHtml(book.isbn)}`);
+        const seriesText = book.series
+          ? `${escapeHtml(book.series)}${book.seriesNum ? ` #${escapeHtml(book.seriesNum)}` : ''}`
+          : '';
 
-      return `
-        <article class="group bg-white dark:bg-paper-900 border border-stone-200/90 dark:border-stone-800/90 hover:border-stone-300 dark:hover:border-stone-700 rounded-2xl p-3.5 shadow-2xs hover:shadow-md transition flex gap-3.5">
-          ${coverHtml}
-
-          <div class="flex-1 min-w-0 flex flex-col justify-between">
-            <div>
-              <div class="flex items-start justify-between gap-2">
-                <h3 class="font-serif font-bold text-[15px] leading-snug text-stone-900 dark:text-stone-100 line-clamp-2" title="${safeTitle}">
-                  ${safeTitle}
-                </h3>
-                <!-- Quick Edit & Delete Actions -->
-                <div class="flex items-center gap-0.5 shrink-0">
+        return `
+          <article class="book-card" data-id="${escapeHtml(book.id)}">
+            <div class="cover-box">${coverHtml}</div>
+            <div class="book-body">
+              <div>
+                <h3 class="book-title">${escapeHtml(book.title)}</h3>
+                <div class="book-author">${escapeHtml(book.author || 'Unknown Author')}</div>
+                ${seriesText ? `<div class="series-line">📚 ${seriesText}</div>` : ''}
+                <div class="book-meta-row">
                   <button
-                    onclick="openEditBookModal('${book.id}')"
-                    aria-label="Edit Book"
-                    title="Edit"
-                    class="p-1.5 rounded-lg text-stone-400 hover:text-stone-800 dark:hover:text-stone-100 hover:bg-stone-100 dark:hover:bg-stone-800 transition cursor-pointer"
-                  >
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
-                  </button>
-                  <button
-                    onclick="promptDeleteBook('${book.id}')"
-                    aria-label="Delete Book"
-                    title="Delete"
-                    class="p-1.5 rounded-lg text-stone-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/50 transition cursor-pointer"
-                  >
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
-                  </button>
+                    type="button"
+                    class="status-badge status-${escapeHtml(book.status || 'want')}"
+                    data-action="cycle-status"
+                    data-id="${escapeHtml(book.id)}"
+                    title="Tap to change status"
+                  >${statusLabel(book.status)}</button>
+                  ${book.pages ? `<span class="meta-tag">${escapeHtml(book.pages)} pp</span>` : ''}
+                  ${book.dateRead ? `<span class="meta-tag">Read ${escapeHtml(book.dateRead)}</span>` : ''}
+                  ${book.isbn ? `<span class="meta-tag">ISBN ${escapeHtml(book.isbn)}</span>` : ''}
                 </div>
               </div>
 
-              <p class="text-xs font-medium text-stone-500 dark:text-stone-400 truncate mt-0.5">${safeAuthor}</p>
+              ${book.notes ? `<p class="book-notes">${escapeHtml(book.notes)}</p>` : ''}
 
-              ${safeNotes ? `<p class="text-[11px] text-stone-500 dark:text-stone-400 italic line-clamp-1 mt-1.5">"${safeNotes}"</p>` : ''}
-            </div>
-
-            <div class="pt-2.5 mt-2 border-t border-stone-100 dark:border-stone-800/80 flex items-center justify-between gap-2">
-              <button
-                type="button"
-                onclick="cycleBookStatus('${book.id}')"
-                title="Tap to cycle status"
-                class="cursor-pointer active:scale-95 transition"
-              >
-                ${renderStatusBadge(book.status)}
-              </button>
-
-              <div class="flex items-center gap-0.5" title="Tap stars to rate">
-                ${starsHtml}
+              <div class="book-footer">
+                <div class="stars">${starsHtml}</div>
+                <div class="card-actions">
+                  <button type="button" class="mini-btn" data-action="edit" data-id="${escapeHtml(book.id)}">Edit</button>
+                </div>
               </div>
             </div>
-
-            ${metaParts.length ? `<p class="text-[10px] text-stone-400 dark:text-stone-500 mt-1 truncate">${metaParts.join(' • ')}</p>` : ''}
-          </div>
-        </article>
-      `;
-    }
-
-    // -------------------------------------------------------------------------
-    // 5. ONE-TAP CARD INTERACTIONS (RATING & STATUS CYCLE)
-    // -------------------------------------------------------------------------
-    function quickRateBook(id, rating) {
-      const book = books.find(b => b.id === id);
-      if (!book) return;
-      book.rating = book.rating === rating ? 0 : rating;
-      saveBooksToStorage();
-      renderLibrary();
-    }
-
-    function cycleBookStatus(id) {
-      const book = books.find(b => b.id === id);
-      if (!book) return;
-      const order = ['Read', 'Reading', 'Want to Read'];
-      const next = order[(order.indexOf(book.status) + 1) % order.length];
-      book.status = next;
-      if (next === 'Read' && !book.dateFinished) {
-        book.dateFinished = new Date().toISOString().split('T')[0];
-      }
-      saveBooksToStorage();
-      renderLibrary();
-      showToast(`Marked as "${next}"`, 'info');
-    }
-
-    // -------------------------------------------------------------------------
-    // 6. BARCODE SCANNER (LIVE CAMERA + PHOTO UPLOAD + AUDIO/HAPTIC FEEDBACK)
-    // -------------------------------------------------------------------------
-    async function openScannerModal() {
-      const modal = document.getElementById('scanner-modal');
-      modal.classList.remove('hidden');
-      document.getElementById('camera-status-box').classList.add('hidden');
-      document.getElementById('scanner-loading').classList.add('hidden');
-      document.getElementById('manual-isbn-input').value = '';
-
-      await startCameraScanner();
-    }
-
-    async function closeScannerModal() {
-      document.getElementById('scanner-modal').classList.add('hidden');
-      await stopCameraScanner();
-    }
-
-    async function startCameraScanner() {
-      if (typeof Html5Qrcode === 'undefined') {
-        showCameraFallback('Barcode scanner library did not load offline.');
-        return;
-      }
-
-      try {
-        if (!html5QrCode) {
-          html5QrCode = new Html5Qrcode('qr-reader', {
-            formatsToSupport: [
-              Html5QrcodeSupportedFormats.EAN_13,
-              Html5QrcodeSupportedFormats.EAN_8,
-              Html5QrcodeSupportedFormats.UPC_A,
-              Html5QrcodeSupportedFormats.UPC_E,
-              Html5QrcodeSupportedFormats.CODE_128
-            ],
-            verbose: false
-          });
-        }
-
-        if (isScannerRunning) return;
-
-        await html5QrCode.start(
-          { facingMode: 'environment' },
-          {
-            fps: 12,
-            qrbox: { width: 250, height: 140 },
-            aspectRatio: 1.333334
-          },
-          (decodedText) => {
-            const cleanIsbn = decodedText.replace(/[^0-9X]/gi, '');
-            if (cleanIsbn.length >= 10) {
-              playScanBeep();
-              if (navigator.vibrate) navigator.vibrate(80);
-              stopCameraScanner();
-              triggerIsbnLookup(cleanIsbn);
-            }
-          },
-          () => {
-            // Ignore frame-by-frame non-detections
-          }
-        );
-
-        isScannerRunning = true;
-      } catch (err) {
-        console.warn('Camera start error:', err);
-        showCameraFallback('Camera blocked or not detected on this device.');
-      }
-    }
-
-    async function stopCameraScanner() {
-      if (html5QrCode && isScannerRunning) {
-        try {
-          await html5QrCode.stop();
-        } catch (err) {
-          console.warn('Error stopping scanner:', err);
-        }
-        isScannerRunning = false;
-      }
-    }
-
-    function showCameraFallback(message) {
-      document.getElementById('camera-error-msg').textContent = message;
-      document.getElementById('camera-status-box').classList.remove('hidden');
-    }
-
-    async function handleBarcodeImageUpload(event) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-
-      const loading = document.getElementById('scanner-loading');
-      const loadingText = document.getElementById('scanner-loading-text');
-      loading.classList.remove('hidden');
-      loadingText.textContent = 'Reading barcode from photo...';
-
-      try {
-        await stopCameraScanner();
-        if (!html5QrCode) {
-          html5QrCode = new Html5Qrcode('qr-reader', { verbose: false });
-        }
-        const decodedText = await html5QrCode.scanFile(file, true);
-        const cleanIsbn = decodedText.replace(/[^0-9X]/gi, '');
-        playScanBeep();
-        triggerIsbnLookup(cleanIsbn);
-      } catch (err) {
-        loading.classList.add('hidden');
-        showToast('Could not detect a clear barcode in that photo. Try cropping closer or typing the ISBN.', 'error');
-      } finally {
-        event.target.value = '';
-      }
-    }
-
-    function handleManualIsbnSubmit(event) {
-      event.preventDefault();
-      const raw = document.getElementById('manual-isbn-input').value.trim();
-      const clean = raw.replace(/[^0-9X]/gi, '');
-      if (!clean) {
-        showToast('Please enter a valid 10- or 13-digit ISBN.', 'error');
-        return;
-      }
-      triggerIsbnLookup(clean);
-    }
-
-    // Web Audio API subtle scan confirmation chime (no external MP3 required)
-    function playScanBeep() {
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        const ctx = new AudioCtx();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(880, ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(1320, ctx.currentTime + 0.09);
-        gain.gain.setValueAtTime(0.12, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.12);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.12);
-      } catch (e) {
-        // Ignore audio errors
-      }
-    }
-
-    // -------------------------------------------------------------------------
-    // 7. INSTANT ISBN & ONLINE TITLE/AUTHOR LOOKUP (OPEN LIBRARY + GOOGLE BOOKS)
-    // -------------------------------------------------------------------------
-    async function triggerIsbnLookup(isbn) {
-      const loading = document.getElementById('scanner-loading');
-      const loadingText = document.getElementById('scanner-loading-text');
-      loading.classList.remove('hidden');
-      loadingText.textContent = `Looking up ISBN ${isbn}...`;
-
-      try {
-        let bookData = await fetchBookByIsbnOpenLibrary(isbn);
-        if (!bookData) {
-          bookData = await fetchBookByIsbnGoogle(isbn);
-        }
-
-        loading.classList.add('hidden');
-        await closeScannerModal();
-
-        if (bookData) {
-          openQuickAddModal(bookData);
-          showToast(`Found "${bookData.title}"!`, 'success');
-        } else {
-          openQuickAddModal({ isbn });
-          showToast(`ISBN ${isbn} scanned—enter title to finish.`, 'info');
-        }
-      } catch (err) {
-        loading.classList.add('hidden');
-        await closeScannerModal();
-        openQuickAddModal({ isbn });
-        showToast('Offline or lookup failed—enter title manually.', 'info');
-      }
-    }
-
-    async function fetchBookByIsbnOpenLibrary(isbn) {
-      try {
-        const url = `https://openlibrary.org/api/books?bibkeys=ISBN:${encodeURIComponent(isbn)}&format=json&jscmd=data`;
-        const res = await fetch(url);
-        if (!res.ok) return null;
-        const data = await res.json();
-        const entry = data[`ISBN:${isbn}`];
-        if (!entry) return null;
-
-        return {
-          title: entry.title || '',
-          author: (entry.authors && entry.authors.map(a => a.name).join(', ')) || '',
-          isbn: isbn,
-          pages: entry.number_of_pages || '',
-          cover: (entry.cover && (entry.cover.medium || entry.cover.large || entry.cover.small)) || `https://covers.openlibrary.org/b/isbn/${isbn}-M.jpg`
-        };
-      } catch {
-        return null;
-      }
-    }
-
-    async function fetchBookByIsbnGoogle(isbn) {
-      try {
-        const url = `https://www.googleapis.com/books/v1/volumes?q=isbn:${encodeURIComponent(isbn)}&maxResults=1`;
-        const res = await fetch(url);
-        if (!res.ok) return null;
-        const data = await res.json();
-        const info = data.items?.[0]?.volumeInfo;
-        if (!info) return null;
-
-        let cover = info.imageLinks?.thumbnail || info.imageLinks?.smallThumbnail || '';
-        if (cover.startsWith('http://')) cover = cover.replace('http://', 'https://');
-
-        return {
-          title: info.title || '',
-          author: (info.authors && info.authors.join(', ')) || '',
-          isbn: isbn,
-          pages: info.pageCount || '',
-          cover
-        };
-      } catch {
-        return null;
-      }
-    }
-
-    async function searchOnlineBooks() {
-      const query = document.getElementById('online-query-input').value.trim();
-      if (!query) return;
-
-      const btn = document.getElementById('online-search-btn');
-      const container = document.getElementById('online-results-container');
-      btn.textContent = '...';
-      btn.disabled = true;
-      container.classList.remove('hidden');
-      container.innerHTML = `<p class="text-xs text-stone-400 py-2">Searching Open Library & Google Books...</p>`;
-
-      try {
-        // Query Open Library Search API first
-        const olRes = await fetch(`https://openlibrary.org/search.json?q=${encodeURIComponent(query)}&limit=6`);
-        let results = [];
-
-        if (olRes.ok) {
-          const olData = await olRes.json();
-          results = (olData.docs || []).map(doc => {
-            const isbn = doc.isbn?.[0] || '';
-            const cover = doc.cover_i
-              ? `https://covers.openlibrary.org/b/id/${doc.cover_i}-M.jpg`
-              : (isbn ? `https://covers.openlibrary.org/b/isbn/${isbn}-M.jpg` : '');
-            return {
-              title: doc.title || 'Untitled',
-              author: (doc.author_name && doc.author_name.slice(0, 2).join(', ')) || 'Unknown Author',
-              year: doc.first_publish_year || '',
-              pages: doc.number_of_pages_median || '',
-              isbn,
-              cover
-            };
-          });
-        }
-
-        // Fallback to Google Books if Open Library returns nothing
-        if (results.length === 0) {
-          const gbRes = await fetch(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(query)}&maxResults=6`);
-          if (gbRes.ok) {
-            const gbData = await gbRes.json();
-            results = (gbData.items || []).map(item => {
-              const info = item.volumeInfo || {};
-              const identifiers = info.industryIdentifiers || [];
-              const isbn13 = identifiers.find(i => i.type === 'ISBN_13')?.identifier || identifiers[0]?.identifier || '';
-              let cover = info.imageLinks?.thumbnail || '';
-              if (cover.startsWith('http://')) cover = cover.replace('http://', 'https://');
-              return {
-                title: info.title || 'Untitled',
-                author: (info.authors && info.authors.join(', ')) || 'Unknown Author',
-                year: (info.publishedDate || '').slice(0, 4),
-                pages: info.pageCount || '',
-                isbn: isbn13,
-                cover
-              };
-            });
-          }
-        }
-
-        if (results.length === 0) {
-          container.innerHTML = `<p class="text-xs text-stone-500 py-2">No online matches found. You can enter the details below.</p>`;
-        } else {
-          window._lastSearchResults = results;
-          container.innerHTML = results.map((r, idx) => `
-            <button
-              type="button"
-              onclick="selectOnlineResult(${idx})"
-              class="w-full text-left p-2.5 rounded-xl bg-stone-50 hover:bg-emerald-50 dark:bg-paper-950 dark:hover:bg-emerald-950/40 border border-stone-200/80 dark:border-stone-800 flex items-center gap-3 transition cursor-pointer"
-            >
-              <div class="w-9 h-12 rounded-lg bg-stone-200 dark:bg-stone-800 overflow-hidden shrink-0 flex items-center justify-center text-[10px] font-bold text-stone-500">
-                ${r.cover ? `<img src="${escapeHtml(r.cover)}" alt="" class="w-full h-full object-cover" onerror="this.remove()" />` : 'BOOK'}
-              </div>
-              <div class="flex-1 min-w-0">
-                <p class="text-xs font-bold text-stone-900 dark:text-stone-100 truncate">${escapeHtml(r.title)}</p>
-                <p class="text-[11px] text-stone-500 dark:text-stone-400 truncate">${escapeHtml(r.author)} ${r.year ? `(${r.year})` : ''}</p>
-              </div>
-              <span class="px-2 py-1 rounded-lg bg-emerald-700 text-white text-[11px] font-semibold shrink-0">Use</span>
-            </button>
-          `).join('');
-        }
-      } catch (err) {
-        container.innerHTML = `<p class="text-xs text-red-500 py-2">Network error searching books. Enter details manually below.</p>`;
-      } finally {
-        btn.textContent = 'Find';
-        btn.disabled = false;
-      }
-    }
-
-    function selectOnlineResult(index) {
-      const item = window._lastSearchResults?.[index];
-      if (!item) return;
-
-      document.getElementById('form-title').value = item.title || '';
-      document.getElementById('form-author').value = item.author || '';
-      document.getElementById('form-isbn').value = item.isbn || '';
-      document.getElementById('form-pages').value = item.pages || '';
-      document.getElementById('form-cover').value = item.cover || '';
-      document.getElementById('online-results-container').classList.add('hidden');
-
-      checkDuplicateBook(item.title, item.author, item.isbn);
-      showToast('Details filled! Tap Save Book.', 'success');
-    }
-
-    // -------------------------------------------------------------------------
-    // 8. ADD / EDIT / DELETE BOOK MODALS & DUPLICATE CHECK
-    // -------------------------------------------------------------------------
-    function openQuickAddModal(prefill = {}) {
-      document.getElementById('book-modal-title').textContent = 'Add a Book';
-      document.getElementById('online-search-section').classList.remove('hidden');
-      document.getElementById('form-divider').classList.remove('hidden');
-      document.getElementById('online-results-container').classList.add('hidden');
-      document.getElementById('online-query-input').value = '';
-
-      document.getElementById('form-book-id').value = '';
-      document.getElementById('form-title').value = prefill.title || '';
-      document.getElementById('form-author').value = prefill.author || '';
-      document.getElementById('form-status').value = prefill.status || 'Read';
-      document.getElementById('form-pages').value = prefill.pages || '';
-      document.getElementById('form-date').value = new Date().toISOString().split('T')[0];
-      document.getElementById('form-isbn').value = prefill.isbn || '';
-      document.getElementById('form-cover').value = prefill.cover || '';
-      document.getElementById('form-notes').value = '';
-      renderRatingStarsInput(0);
-
-      checkDuplicateBook(prefill.title, prefill.author, prefill.isbn);
-
-      document.getElementById('book-modal').classList.remove('hidden');
-      setTimeout(() => {
-        if (!prefill.title) {
-          document.getElementById('online-query-input').focus();
-        }
-      }, 60);
-    }
-
-    function openEditBookModal(id) {
-      const book = books.find(b => b.id === id);
-      if (!book) return;
-
-      document.getElementById('book-modal-title').textContent = 'Edit Book';
-      document.getElementById('online-search-section').classList.add('hidden');
-      document.getElementById('form-divider').classList.add('hidden');
-      document.getElementById('duplicate-warning').classList.add('hidden');
-
-      document.getElementById('form-book-id').value = book.id;
-      document.getElementById('form-title').value = book.title || '';
-      document.getElementById('form-author').value = book.author || '';
-      document.getElementById('form-status').value = book.status || 'Read';
-      document.getElementById('form-pages').value = book.pages || '';
-      document.getElementById('form-date').value = book.dateFinished || '';
-      document.getElementById('form-isbn').value = book.isbn || '';
-      document.getElementById('form-cover').value = book.cover || '';
-      document.getElementById('form-notes').value = book.notes || '';
-      renderRatingStarsInput(book.rating || 0);
-
-      document.getElementById('book-modal').classList.remove('hidden');
-    }
-
-    function closeBookModal() {
-      document.getElementById('book-modal').classList.add('hidden');
-    }
-
-    function renderRatingStarsInput(rating) {
-      document.getElementById('form-rating').value = rating;
-      const container = document.getElementById('form-rating-stars');
-      let html = '';
-      for (let i = 1; i <= 5; i++) {
-        const active = i <= rating;
-        html += `
-          <button
-            type="button"
-            onclick="renderRatingStarsInput(${i === rating ? 0 : i})"
-            class="text-2xl leading-none p-1 transition hover:scale-110 cursor-pointer ${active ? 'text-amber-400' : 'text-stone-300 dark:text-stone-700'}"
-          >★</button>
+          </article>
         `;
       }
-      container.innerHTML = html;
-    }
 
-    function checkDuplicateBook(title, author, isbn) {
-      const warning = document.getElementById('duplicate-warning');
-      const cleanIsbn = (isbn || '').replace(/[^0-9X]/gi, '');
-      const normTitle = (title || '').trim().toLowerCase();
-      const normAuthor = (author || '').trim().toLowerCase();
+      function render() {
+        updateCounts();
+        const filtered = getFilteredBooks();
 
-      const isDup = books.some(b => {
-        if (cleanIsbn && b.isbn && b.isbn.replace(/[^0-9X]/gi, '') === cleanIsbn) return true;
-        if (normTitle && normAuthor && b.title.trim().toLowerCase() === normTitle && b.author.trim().toLowerCase() === normAuthor) return true;
-        return false;
-      });
-
-      warning.classList.toggle('hidden', !isDup);
-    }
-
-    function saveBookForm(event) {
-      event.preventDefault();
-      const id = document.getElementById('form-book-id').value;
-      const title = document.getElementById('form-title').value.trim();
-      const author = document.getElementById('form-author').value.trim();
-      if (!title || !author) return;
-
-      const bookPayload = {
-        title,
-        author,
-        status: document.getElementById('form-status').value,
-        pages: parseInt(document.getElementById('form-pages').value, 10) || '',
-        dateFinished: document.getElementById('form-date').value,
-        rating: parseInt(document.getElementById('form-rating').value, 10) || 0,
-        isbn: document.getElementById('form-isbn').value.trim(),
-        cover: document.getElementById('form-cover').value.trim(),
-        notes: document.getElementById('form-notes').value.trim(),
-        isSample: false
-      };
-
-      if (id) {
-        const idx = books.findIndex(b => b.id === id);
-        if (idx !== -1) {
-          books[idx] = { ...books[idx], ...bookPayload };
+        if (books.length === 0) {
+          bookListEl.innerHTML = `
+            <div class="empty-state">
+              <h2>Your shelf is empty</h2>
+              <p>Scan a book's ISBN barcode or search by title to add your first book in seconds.</p>
+              <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:10px;">
+                <button type="button" class="btn btn-scan" id="emptyScanBtn">📷 Scan ISBN</button>
+                <button type="button" class="btn btn-primary" id="emptyAddBtn">+ Add Book</button>
+              </div>
+            </div>
+          `;
+          document.getElementById('emptyScanBtn')?.addEventListener('click', openScanner);
+          document.getElementById('emptyAddBtn')?.addEventListener('click', () => openBookModal());
+          return;
         }
-        showToast('Book updated!', 'success');
-      } else {
-        books.unshift({
-          id: 'book-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-          createdAt: Date.now(),
-          ...bookPayload
+
+        if (filtered.length === 0) {
+          bookListEl.innerHTML = `
+            <div class="empty-state">
+              <h2>No matching books</h2>
+              <p>Try clearing your search or switching status filters.</p>
+              <button type="button" class="btn btn-secondary btn-sm" id="resetFiltersBtn">Reset Filters</button>
+            </div>
+          `;
+          document.getElementById('resetFiltersBtn')?.addEventListener('click', () => {
+            searchQuery = '';
+            searchInputEl.value = '';
+            clearSearchBtn.classList.remove('visible');
+            activeStatus = 'all';
+            document.querySelectorAll('#statusPills .pill').forEach(p => {
+              p.classList.toggle('active', p.dataset.status === 'all');
+            });
+            render();
+          });
+          return;
+        }
+
+        if (groupBy === 'none') {
+          const sorted = [...filtered].sort(compareBooks);
+          bookListEl.innerHTML = `<div class="book-list">${sorted.map(renderBookCard).join('')}</div>`;
+          return;
+        }
+
+        const groupsMap = new Map();
+        for (const book of filtered) {
+          const key = groupBy === 'series'
+            ? ((book.series || '').trim() || 'Standalone / No Series')
+            : ((book.author || '').trim() || 'Unknown Author');
+          if (!groupsMap.has(key)) groupsMap.set(key, []);
+          groupsMap.get(key).push(book);
+        }
+
+        const groupEntries = [...groupsMap.entries()].sort((a, b) => {
+          if (a[0].startsWith('Standalone') || a[0] === 'Unknown Author') return 1;
+          if (b[0].startsWith('Standalone') || b[0] === 'Unknown Author') return -1;
+          return a[0].localeCompare(b[0]);
         });
-        showToast(`Added "${title}" to your shelf!`, 'success');
-      }
 
-      saveBooksToStorage();
-      renderLibrary();
-      closeBookModal();
-    }
-
-    function promptDeleteBook(id) {
-      const book = books.find(b => b.id === id);
-      if (!book) return;
-      pendingDeleteId = id;
-      document.getElementById('delete-book-name').textContent = `"${book.title}" will be removed from your shelf.`;
-      document.getElementById('confirm-delete-btn').onclick = confirmDeleteBook;
-      document.getElementById('delete-modal').classList.remove('hidden');
-    }
-
-    function closeDeleteModal() {
-      pendingDeleteId = null;
-      document.getElementById('delete-modal').classList.add('hidden');
-    }
-
-    function confirmDeleteBook() {
-      if (!pendingDeleteId) return;
-      books = books.filter(b => b.id !== pendingDeleteId);
-      saveBooksToStorage();
-      renderLibrary();
-      closeDeleteModal();
-      showToast('Book removed.', 'info');
-    }
-
-    // -------------------------------------------------------------------------
-    // 9. BACKUP EXPORT / IMPORT (JSON & CSV)
-    // -------------------------------------------------------------------------
-    function openBackupModal() {
-      document.getElementById('backup-modal').classList.remove('hidden');
-    }
-
-    function closeBackupModal() {
-      document.getElementById('backup-modal').classList.add('hidden');
-    }
-
-    function exportLibraryJSON() {
-      const dataStr = JSON.stringify(books, null, 2);
-      const blob = new Blob([dataStr], { type: 'application/json' });
-      const dateTag = new Date().toISOString().split('T')[0];
-      triggerDownload(blob, `quickshelf-backup-${dateTag}.json`);
-      showToast('JSON backup downloaded!', 'success');
-    }
-
-    function exportLibraryCSV() {
-      const headers = ['Title', 'Author', 'Status', 'Rating', 'Pages', 'Date Finished', 'ISBN', 'Notes'];
-      const rows = books.map(b => [
-        b.title,
-        b.author,
-        b.status,
-        b.rating || 0,
-        b.pages || '',
-        b.dateFinished || '',
-        b.isbn || '',
-        b.notes || ''
-      ].map(val => `"${String(val).replace(/"/g, '""')}"`).join(','));
-
-      const csvContent = [headers.join(','), ...rows].join('\n');
-      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-      const dateTag = new Date().toISOString().split('T')[0];
-      triggerDownload(blob, `quickshelf-library-${dateTag}.csv`);
-      showToast('CSV spreadsheet downloaded!', 'success');
-    }
-
-    function triggerDownload(blob, filename) {
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    }
-
-    function importLibraryJSON(event) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        try {
-          const imported = JSON.parse(e.target.result);
-          if (!Array.isArray(imported)) throw new Error('Invalid format');
-
-          let addedCount = 0;
-          imported.forEach(item => {
-            if (!item.title || !item.author) return;
-            const exists = books.some(b =>
-              (item.isbn && b.isbn && b.isbn === item.isbn) ||
-              (b.title.toLowerCase() === item.title.toLowerCase() && b.author.toLowerCase() === item.author.toLowerCase())
-            );
-            if (!exists) {
-              books.unshift({
-                id: item.id || ('book-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
-                title: String(item.title),
-                author: String(item.author),
-                status: ['Read', 'Reading', 'Want to Read'].includes(item.status) ? item.status : 'Read',
-                rating: Number(item.rating) || 0,
-                pages: item.pages || '',
-                dateFinished: item.dateFinished || '',
-                isbn: item.isbn || '',
-                cover: item.cover || '',
-                notes: item.notes || '',
-                createdAt: item.createdAt || Date.now()
-              });
-              addedCount++;
+        bookListEl.innerHTML = groupEntries.map(([groupName, groupBooks]) => {
+          const sortedGroupBooks = [...groupBooks].sort((a, b) => {
+            if (groupBy === 'series' && sortBy === 'recent') {
+              const nCmp = seriesNumValue(a.seriesNum) - seriesNumValue(b.seriesNum);
+              if (nCmp !== 0) return nCmp;
             }
+            return compareBooks(a, b);
           });
 
-          saveBooksToStorage();
-          renderLibrary();
-          closeBackupModal();
-          showToast(`Imported ${addedCount} new book${addedCount === 1 ? '' : 's'}!`, 'success');
-        } catch (err) {
-          showToast('Invalid backup file selected.', 'error');
-        } finally {
-          event.target.value = '';
+          const readInGroup = sortedGroupBooks.filter(b => b.status === 'read').length;
+          const unreadInGroup = sortedGroupBooks.filter(b => b.status !== 'read');
+          const groupKey = `${groupBy}:${groupName}`;
+          const isCollapsed = collapsedGroups.has(groupKey);
+
+          let seriesExtraBadge = '';
+          if (groupBy === 'series' && !groupName.startsWith('Standalone')) {
+            if (unreadInGroup.length > 0) {
+              const nextUnread = [...unreadInGroup].sort((a, b) => seriesNumValue(a.seriesNum) - seriesNumValue(b.seriesNum))[0];
+              const nextNumLabel = nextUnread?.seriesNum ? ` (#${nextUnread.seriesNum})` : '';
+              seriesExtraBadge = `<span class="unread-series-badge">${unreadInGroup.length} unread • Next${escapeHtml(nextNumLabel)}</span>`;
+            } else {
+              seriesExtraBadge = `<span class="meta-tag">All read</span>`;
+            }
+          }
+
+          return `
+            <section class="group-section ${isCollapsed ? 'collapsed' : ''}" data-group-key="${escapeHtml(groupKey)}">
+              <div class="group-header" data-action="toggle-group" data-group-key="${escapeHtml(groupKey)}">
+                <div class="group-title-wrap">
+                  <h2 class="group-title">${escapeHtml(groupName)}</h2>
+                  <span class="group-badge">${sortedGroupBooks.length} ${sortedGroupBooks.length === 1 ? 'book' : 'books'} • ${readInGroup} read</span>
+                  ${seriesExtraBadge}
+                </div>
+                <span class="mini-btn">${isCollapsed ? 'Expand' : 'Collapse'}</span>
+              </div>
+              <div class="book-list">
+                ${sortedGroupBooks.map(renderBookCard).join('')}
+              </div>
+            </section>
+          `;
+        }).join('');
+      }
+
+      bookListEl.addEventListener('click', (e) => {
+        const toggleEl = e.target.closest('[data-action="toggle-group"]');
+        if (toggleEl) {
+          const gk = toggleEl.dataset.groupKey;
+          if (collapsedGroups.has(gk)) collapsedGroups.delete(gk);
+          else collapsedGroups.add(gk);
+          render();
+          return;
         }
-      };
-      reader.readAsText(file);
-    }
 
-    // -------------------------------------------------------------------------
-    // 10. TOAST NOTIFICATIONS & UTILITIES
-    // -------------------------------------------------------------------------
-    function showToast(message, type = 'info') {
-      const container = document.getElementById('toast-container');
-      const toast = document.createElement('div');
+        const target = e.target.closest('[data-action]');
+        if (!target) return;
+        const action = target.dataset.action;
+        const id = target.dataset.id;
+        const book = books.find(b => b.id === id);
+        if (!book) return;
 
-      const colors = {
-        success: 'bg-emerald-900 text-white border-emerald-700',
-        error: 'bg-red-900 text-white border-red-700',
-        info: 'bg-stone-900 text-white border-stone-700 dark:bg-stone-100 dark:text-stone-900 dark:border-stone-300'
-      };
+        if (action === 'cycle-status') {
+          book.status = nextStatus(book.status);
+          if (book.status === 'read' && !book.dateRead) {
+            book.dateRead = new Date().toISOString().slice(0, 10);
+          }
+          saveBooks();
+          showToast(`Marked "${book.title}" as ${statusLabel(book.status)}`);
+        } else if (action === 'rate') {
+          const clickedStar = Number(target.dataset.rating);
+          book.rating = book.rating === clickedStar ? 0 : clickedStar;
+          saveBooks();
+        } else if (action === 'edit') {
+          openBookModal(book);
+        }
+      });
 
-      toast.className = `px-4 py-2.5 rounded-2xl border shadow-lg text-xs font-semibold flex items-center justify-between gap-2 transition-all duration-200 pointer-events-auto ${colors[type] || colors.info}`;
-      toast.textContent = message;
+      searchInputEl.addEventListener('input', (e) => {
+        searchQuery = e.target.value;
+        clearSearchBtn.classList.toggle('visible', searchQuery.length > 0);
+        render();
+      });
 
-      container.appendChild(toast);
-      setTimeout(() => {
-        toast.style.opacity = '0';
-        toast.style.transform = 'translateY(-6px)';
-        setTimeout(() => toast.remove(), 200);
-      }, 2800);
-    }
+      clearSearchBtn.addEventListener('click', () => {
+        searchQuery = '';
+        searchInputEl.value = '';
+        clearSearchBtn.classList.remove('visible');
+        searchInputEl.focus();
+        render();
+      });
 
-    function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
+      statusPillsEl.addEventListener('click', (e) => {
+        const pill = e.target.closest('.pill');
+        if (!pill) return;
+        activeStatus = pill.dataset.status;
+        document.querySelectorAll('#statusPills .pill').forEach(p => {
+          p.classList.toggle('active', p === pill);
+        });
+        render();
+      });
 
-    // Start app when DOM is ready
-    window.addEventListener('DOMContentLoaded', initApp);
+      groupSelectEl.addEventListener('change', (e) => {
+        groupBy = e.target.value;
+        if (groupBy === 'series' && sortBy === 'recent') {
+          sortBy = 'seriesOrder';
+          sortSelectEl.value = 'seriesOrder';
+        }
+        render();
+      });
+
+      sortSelectEl.addEventListener('change', (e) => {
+        sortBy = e.target.value;
+        render();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+          e.preventDefault();
+          searchInputEl.focus();
+        } else if (e.key === 'Escape') {
+          closeAllModals();
+        }
+      });
+
+      function setFormRating(val) {
+        const num = Number(val) || 0;
+        document.getElementById('bookRating').value = String(num);
+        document.querySelectorAll('#formRatingStars .star-btn').forEach(btn => {
+          btn.classList.toggle('active', Number(btn.dataset.star) <= num);
+        });
+      }
+
+      document.getElementById('formRatingStars').addEventListener('click', (e) => {
+        const btn = e.target.closest('.star-btn');
+        if (!btn) return;
+        const val = Number(btn.dataset.star);
+        const current = Number(document.getElementById('bookRating').value) || 0;
+        setFormRating(current === val ? 0 : val);
+      });
+
+      document.getElementById('clearRatingBtn').addEventListener('click', () => setFormRating(0));
+
+      function openBookModal(existingBook = null, prefill = null) {
+        bookFormEl.reset();
+        refreshSeriesSuggestions();
+        document.getElementById('lookupResults').innerHTML = '';
+        document.getElementById('lookupStatus').textContent = '';
+
+        if (existingBook) {
+          bookModalTitleEl.textContent = 'Edit Book';
+          deleteBookBtn.style.display = 'inline-flex';
+          document.getElementById('bookId').value = existingBook.id;
+          document.getElementById('bookTitle').value = existingBook.title || '';
+          document.getElementById('bookAuthor').value = existingBook.author || '';
+          document.getElementById('bookSeries').value = existingBook.series || '';
+          document.getElementById('bookSeriesNum').value = existingBook.seriesNum || '';
+          document.getElementById('bookStatus').value = existingBook.status || 'read';
+          document.getElementById('bookDateRead').value = existingBook.dateRead || '';
+          document.getElementById('bookIsbn').value = existingBook.isbn || '';
+          document.getElementById('bookPages').value = existingBook.pages || '';
+          document.getElementById('bookNotes').value = existingBook.notes || '';
+          document.getElementById('bookCover').value = existingBook.cover || '';
+          setFormRating(existingBook.rating || 0);
+        } else {
+          bookModalTitleEl.textContent = 'Add Book';
+          deleteBookBtn.style.display = 'none';
+          document.getElementById('bookId').value = '';
+          document.getElementById('bookStatus').value = 'read';
+          document.getElementById('bookDateRead').value = new Date().toISOString().slice(0, 10);
+          document.getElementById('bookCover').value = '';
+          setFormRating(0);
+
+          if (prefill) {
+            document.getElementById('bookTitle').value = prefill.title || '';
+            document.getElementById('bookAuthor').value = prefill.author || '';
+            document.getElementById('bookSeries').value = prefill.series || '';
+            document.getElementById('bookSeriesNum').value = prefill.seriesNum || '';
+            document.getElementById('bookIsbn').value = prefill.isbn || '';
+            document.getElementById('bookPages').value = prefill.pages || '';
+            document.getElementById('bookCover').value = prefill.cover || '';
+          }
+        }
+
+        bookModalEl.classList.add('open');
+        setTimeout(() => document.getElementById('bookTitle').focus(), 50);
+      }
+
+      function closeBookModal() {
+        bookModalEl.classList.remove('open');
+      }
+
+      document.getElementById('openAddDesktopBtn').addEventListener('click', () => openBookModal());
+      document.getElementById('openAddMobileBtn').addEventListener('click', () => openBookModal());
+      document.getElementById('closeBookModalBtn').addEventListener('click', closeBookModal);
+      document.getElementById('cancelBookBtn').addEventListener('click', closeBookModal);
+
+      deleteBookBtn.addEventListener('click', () => {
+        const id = document.getElementById('bookId').value;
+        if (!id) return;
+        books = books.filter(b => b.id !== id);
+        saveBooks();
+        closeBookModal();
+        showToast('Book removed');
+      });
+
+      bookFormEl.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = document.getElementById('bookTitle').value.trim();
+        if (!title) {
+          showToast('Please enter a book title');
+          return;
+        }
+
+        const existingId = document.getElementById('bookId').value;
+        const isbn = normalizeIsbn(document.getElementById('bookIsbn').value);
+        const author = document.getElementById('bookAuthor').value.trim();
+        const series = document.getElementById('bookSeries').value.trim();
+        const seriesNum = document.getElementById('bookSeriesNum').value.trim();
+        const status = document.getElementById('bookStatus').value;
+        const dateRead = document.getElementById('bookDateRead').value;
+        const pagesRaw = document.getElementById('bookPages').value.trim();
+        const pages = pagesRaw ? Number(pagesRaw) : '';
+        const rating = Number(document.getElementById('bookRating').value) || 0;
+        const notes = document.getElementById('bookNotes').value.trim();
+        const cover = document.getElementById('bookCover').value.trim();
+
+        if (!existingId) {
+          const duplicate = books.find(b =>
+            (isbn && normalizeIsbn(b.isbn) === isbn) ||
+            (b.title.toLowerCase() === title.toLowerCase() && (!author || (b.author || '').toLowerCase() === author.toLowerCase()))
+          );
+          if (duplicate) {
+            const proceed = confirm(`"${duplicate.title}" looks like it's already on your shelf. Add another entry anyway?`);
+            if (!proceed) return;
+          }
+        }
+
+        if (existingId) {
+          const idx = books.findIndex(b => b.id === existingId);
+          if (idx !== -1) {
+            books[idx] = {
+              ...books[idx],
+              title,
+              author,
+              series,
+              seriesNum,
+              status,
+              dateRead,
+              isbn,
+              pages,
+              rating,
+              notes,
+              cover
+            };
+          }
+          showToast('Book updated');
+        } else {
+          books.unshift({
+            id: 'book_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+            title,
+            author,
+            series,
+            seriesNum,
+            status,
+            dateRead,
+            isbn,
+            pages,
+            rating,
+            notes,
+            cover,
+            createdAt: Date.now()
+          });
+          showToast('Book added');
+        }
+
+        saveBooks();
+        closeBookModal();
+      });
+
+      // Fallback page count lookup via Open Library edition / search if primary result omits pages
+      async function fetchFallbackPages(isbn, title, author) {
+        try {
+          if (isbn && isValidIsbn(isbn)) {
+            const res = await fetch(`https://openlibrary.org/api/books?bibkeys=ISBN:${encodeURIComponent(isbn)}&format=json&jscmd=details`);
+            if (res.ok) {
+              const data = await res.json();
+              const details = data[`ISBN:${isbn}`]?.details;
+              if (details?.number_of_pages) return details.number_of_pages;
+            }
+          }
+          if (title) {
+            const q = new URLSearchParams({ title });
+            if (author) q.set('author', author);
+            const sRes = await fetch(`https://openlibrary.org/search.json?${q.toString()}&limit=3`);
+            if (sRes.ok) {
+              const sData = await sRes.json();
+              for (const doc of (sData.docs || [])) {
+                if (doc.number_of_pages_median) return doc.number_of_pages_median;
+              }
+            }
+          }
+        } catch (_) {}
+        return '';
+      }
+
+      async function searchBooksOnline(query) {
+        const trimmed = (query || '').trim();
+        if (!trimmed) return [];
+
+        const cleanedIsbn = normalizeIsbn(trimmed);
+        const results = [];
+
+        try {
+          if (isValidIsbn(cleanedIsbn)) {
+            const olUrl = `https://openlibrary.org/api/books?bibkeys=ISBN:${encodeURIComponent(cleanedIsbn)}&format=json&jscmd=data`;
+            const olRes = await fetch(olUrl);
+            if (olRes.ok) {
+              const olData = await olRes.json();
+              const item = olData[`ISBN:${cleanedIsbn}`];
+              if (item) {
+                const parsedSeries = parseSeriesFromText(item.title, item.subtitle);
+                let pages = item.number_of_pages || '';
+                if (!pages) {
+                  pages = await fetchFallbackPages(cleanedIsbn, item.title, (item.authors || [])[0]?.name || '');
+                }
+                results.push({
+                  title: item.title || '',
+                  author: (item.authors || []).map(a => a.name).join(', '),
+                  series: parsedSeries.series,
+                  seriesNum: parsedSeries.seriesNum,
+                  isbn: cleanedIsbn,
+                  pages,
+                  cover: (item.cover && (item.cover.medium || item.cover.small)) || ''
+                });
+              }
+            }
+
+            if (results.length === 0) {
+              const gbRes = await fetch(`https://www.googleapis.com/books/v1/volumes?q=isbn:${encodeURIComponent(cleanedIsbn)}&maxResults=3`);
+              if (gbRes.ok) {
+                const gbData = await gbRes.json();
+                for (const entry of (gbData.items || [])) {
+                  const info = entry.volumeInfo || {};
+                  const parsedSeries = parseSeriesFromText(info.title, info.subtitle);
+                  const thumb = info.imageLinks?.thumbnail || info.imageLinks?.smallThumbnail || '';
+                  let pages = info.pageCount || '';
+                  if (!pages) {
+                    pages = await fetchFallbackPages(cleanedIsbn, info.title, (info.authors || [])[0] || '');
+                  }
+                  results.push({
+                    title: info.title || '',
+                    author: (info.authors || []).join(', '),
+                    series: parsedSeries.series,
+                    seriesNum: parsedSeries.seriesNum,
+                    isbn: cleanedIsbn,
+                    pages,
+                    cover: thumb.replace(/^http:/, 'https:')
+                  });
+                }
+              }
+            }
+          } else {
+            const gbRes = await fetch(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(trimmed)}&maxResults=5`);
+            if (gbRes.ok) {
+              const gbData = await gbRes.json();
+              for (const entry of (gbData.items || [])) {
+                const info = entry.volumeInfo || {};
+                const identifiers = info.industryIdentifiers || [];
+                const isbn13 = identifiers.find(x => x.type === 'ISBN_13')?.identifier;
+                const isbn10 = identifiers.find(x => x.type === 'ISBN_10')?.identifier;
+                const foundIsbn = normalizeIsbn(isbn13 || isbn10 || '');
+                const parsedSeries = parseSeriesFromText(info.title, info.subtitle);
+                const thumb = info.imageLinks?.thumbnail || info.imageLinks?.smallThumbnail || '';
+                let pages = info.pageCount || '';
+                if (!pages && info.title) {
+                  pages = await fetchFallbackPages(foundIsbn, info.title, (info.authors || [])[0] || '');
+                }
+                results.push({
+                  title: info.title || '',
+                  author: (info.authors || []).join(', '),
+                  series: parsedSeries.series,
+                  seriesNum: parsedSeries.seriesNum,
+                  isbn: foundIsbn,
+                  pages,
+                  cover: thumb.replace(/^http:/, 'https:')
+                });
+              }
+            }
+          }
+        } catch (err) {
+          console.warn('Lookup error:', err);
+        }
+
+        return results;
+      }
+
+      function applyLookupToForm(item) {
+        document.getElementById('bookTitle').value = item.title || '';
+        document.getElementById('bookAuthor').value = item.author || '';
+        if (item.series) document.getElementById('bookSeries').value = item.series;
+        if (item.seriesNum) document.getElementById('bookSeriesNum').value = item.seriesNum;
+        if (item.isbn) document.getElementById('bookIsbn').value = item.isbn;
+        if (item.pages) document.getElementById('bookPages').value = item.pages;
+        if (item.cover) document.getElementById('bookCover').value = item.cover;
+        document.getElementById('lookupResults').innerHTML = '';
+        document.getElementById('lookupStatus').textContent = 'Filled details from lookup. Review and tap Save Book!';
+      }
+
+      document.getElementById('lookupSearchBtn').addEventListener('click', async () => {
+        const q = document.getElementById('lookupQuery').value.trim();
+        const statusEl = document.getElementById('lookupStatus');
+        const listEl = document.getElementById('lookupResults');
+        listEl.innerHTML = '';
+
+        if (!q) {
+          statusEl.textContent = 'Enter a title, author, or ISBN first.';
+          return;
+        }
+
+        statusEl.textContent = 'Searching...';
+        const items = await searchBooksOnline(q);
+
+        if (!items.length) {
+          statusEl.textContent = 'No match found online. You can type the details manually below.';
+          return;
+        }
+
+        statusEl.textContent = 'Tap a result to auto-fill:';
+        listEl.innerHTML = items.map((item, idx) => `
+          <button type="button" class="lookup-item" data-lookup-idx="${idx}">
+            <div>
+              <div class="lookup-item-title">${escapeHtml(item.title)}</div>
+              <div class="lookup-item-sub">${escapeHtml(item.author || 'Unknown Author')}${item.series ? ` • ${escapeHtml(item.series)}${item.seriesNum ? ` #${escapeHtml(item.seriesNum)}` : ''}` : ''}${item.pages ? ` • ${escapeHtml(item.pages)} pp` : ''}</div>
+            </div>
+            <span class="mini-btn">Use</span>
+          </button>
+        `).join('');
+
+        listEl.querySelectorAll('.lookup-item').forEach((btn, idx) => {
+          btn.addEventListener('click', () => applyLookupToForm(items[idx]));
+        });
+      });
+
+      document.getElementById('lookupQuery').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          document.getElementById('lookupSearchBtn').click();
+        }
+      });
+
+      async function ensureZxingLoaded() {
+        if (window.ZXing && window.ZXing.BrowserMultiFormatReader) {
+          return window.ZXing;
+        }
+        return new Promise((resolve) => {
+          const script = document.createElement('script');
+          script.src = 'https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js';
+          script.onload = () => resolve(window.ZXing || null);
+          script.onerror = () => resolve(null);
+          document.head.appendChild(script);
+        });
+      }
+
+      async function handleDetectedBarcode(rawCode) {
+        if (isHandlingScan) return;
+        const cleaned = normalizeIsbn(rawCode);
+        if (!isValidIsbn(cleaned)) return;
+
+        isHandlingScan = true;
+        if (navigator.vibrate) navigator.vibrate(80);
+        scannerStatusEl.className = 'status-note';
+        scannerStatusEl.textContent = `Found ISBN ${cleaned} — looking up book details...`;
+        stopScanner();
+
+        const matches = await searchBooksOnline(cleaned);
+        closeScannerModal();
+
+        if (matches.length > 0) {
+          openBookModal(null, matches[0]);
+          showToast(`Found "${matches[0].title}"`);
+        } else {
+          openBookModal(null, { isbn: cleaned });
+          showToast(`ISBN ${cleaned} scanned — add title & author`);
+        }
+        isHandlingScan = false;
+      }
+
+      async function startCameraScanner() {
+        isHandlingScan = false;
+        scannerOverlayMsgEl.style.display = 'block';
+        scannerOverlayMsgEl.textContent = 'Starting rear camera...';
+        scannerStatusEl.className = 'status-note';
+        scannerStatusEl.textContent = 'Point your camera at the ISBN barcode on the back cover.';
+
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          scannerOverlayMsgEl.textContent = 'Live camera unavailable in this browser/context.';
+          scannerStatusEl.className = 'status-note error';
+          scannerStatusEl.textContent = 'Live camera requires HTTPS and browser camera support. Use "Scan from Photo" or enter ISBN below.';
+          return;
+        }
+
+        try {
+          cameraStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: 'environment' } },
+            audio: false
+          });
+          scannerVideoEl.srcObject = cameraStream;
+          await scannerVideoEl.play();
+          scannerOverlayMsgEl.style.display = 'none';
+
+          if ('BarcodeDetector' in window) {
+            try {
+              barcodeDetector = new window.BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128'] });
+            } catch (_) {
+              barcodeDetector = new window.BarcodeDetector();
+            }
+
+            const tick = async () => {
+              if (!cameraStream || isHandlingScan) return;
+              if (scannerVideoEl.readyState === scannerVideoEl.HAVE_ENOUGH_DATA) {
+                try {
+                  const codes = await barcodeDetector.detect(scannerVideoEl);
+                  for (const code of codes) {
+                    if (isValidIsbn(code.rawValue)) {
+                      await handleDetectedBarcode(code.rawValue);
+                      return;
+                    }
+                  }
+                } catch (_) {}
+              }
+              scanFrameId = requestAnimationFrame(tick);
+            };
+            scanFrameId = requestAnimationFrame(tick);
+            return;
+          }
+
+          const zxing = await ensureZxingLoaded();
+          if (zxing) {
+            zxingReader = new zxing.BrowserMultiFormatReader();
+            zxingReader.decodeFromVideoElementContinuously(scannerVideoEl, (result) => {
+              if (result && isValidIsbn(result.getText())) {
+                handleDetectedBarcode(result.getText());
+              }
+            });
+          } else {
+            scannerStatusEl.className = 'status-note error';
+            scannerStatusEl.textContent = 'Live barcode reader unavailable offline. Use "Scan from Photo" or enter ISBN manually.';
+          }
+        } catch (err) {
+          scannerOverlayMsgEl.textContent = 'Camera access not active';
+          scannerStatusEl.className = 'status-note error';
+          scannerStatusEl.textContent = 'Could not start live camera (check permissions or HTTPS). You can still use "Scan from Photo" or type the ISBN below.';
+        }
+      }
+
+      function stopScanner() {
+        if (scanFrameId) {
+          cancelAnimationFrame(scanFrameId);
+          scanFrameId = null;
+        }
+        if (zxingReader) {
+          try { zxingReader.reset(); } catch (_) {}
+          zxingReader = null;
+        }
+        if (cameraStream) {
+          cameraStream.getTracks().forEach(track => track.stop());
+          cameraStream = null;
+        }
+        scannerVideoEl.srcObject = null;
+      }
+
+      function openScanner() {
+        manualIsbnInputEl.value = '';
+        scannerModalEl.classList.add('open');
+        startCameraScanner();
+      }
+
+      function closeScannerModal() {
+        stopScanner();
+        scannerModalEl.classList.remove('open');
+      }
+
+      document.getElementById('openScannerDesktopBtn').addEventListener('click', openScanner);
+      document.getElementById('openScannerMobileBtn').addEventListener('click', openScanner);
+      document.getElementById('openScannerFromFormBtn').addEventListener('click', () => {
+        closeBookModal();
+        openScanner();
+      });
+      document.getElementById('closeScannerModalBtn').addEventListener('click', closeScannerModal);
+
+      document.getElementById('lookupManualIsbnBtn').addEventListener('click', async () => {
+        const val = manualIsbnInputEl.value.trim();
+        if (!val) {
+          showToast('Enter an ISBN first');
+          return;
+        }
+        scannerStatusEl.className = 'status-note';
+        scannerStatusEl.textContent = 'Looking up ISBN...';
+        const cleaned = normalizeIsbn(val);
+        const matches = await searchBooksOnline(cleaned);
+        closeScannerModal();
+        if (matches.length > 0) {
+          openBookModal(null, matches[0]);
+          showToast(`Found "${matches[0].title}"`);
+        } else {
+          openBookModal(null, { isbn: cleaned });
+          showToast('ISBN added — fill in remaining details');
+        }
+      });
+
+      photoBarcodeInputEl.addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+
+        scannerStatusEl.className = 'status-note';
+        scannerStatusEl.textContent = 'Reading barcode from photo...';
+
+        const imgUrl = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = async () => {
+          try {
+            if ('BarcodeDetector' in window) {
+              const detector = new window.BarcodeDetector();
+              const codes = await detector.detect(img);
+              for (const c of codes) {
+                if (isValidIsbn(c.rawValue)) {
+                  URL.revokeObjectURL(imgUrl);
+                  await handleDetectedBarcode(c.rawValue);
+                  return;
+                }
+              }
+            }
+
+            const zxing = await ensureZxingLoaded();
+            if (zxing) {
+              const reader = new zxing.BrowserMultiFormatReader();
+              const res = await reader.decodeFromImageUrl(imgUrl);
+              if (res && isValidIsbn(res.getText())) {
+                URL.revokeObjectURL(imgUrl);
+                await handleDetectedBarcode(res.getText());
+                return;
+              }
+            }
+
+            URL.revokeObjectURL(imgUrl);
+            scannerStatusEl.className = 'status-note error';
+            scannerStatusEl.textContent = 'No ISBN barcode detected in that photo. Try a closer shot or enter the ISBN manually.';
+          } catch (_) {
+            URL.revokeObjectURL(imgUrl);
+            scannerStatusEl.className = 'status-note error';
+            scannerStatusEl.textContent = 'Could not read a barcode from that photo. You can type the ISBN below instead.';
+          }
+        };
+        img.src = imgUrl;
+        photoBarcodeInputEl.value = '';
+      });
+
+      function openBackupModal() {
+        backupModalEl.classList.add('open');
+      }
+
+      function closeBackupModal() {
+        backupModalEl.classList.remove('open');
+      }
+
+      document.getElementById('openBackupBtn').addEventListener('click', openBackupModal);
+      document.getElementById('closeBackupModalBtn').addEventListener('click', closeBackupModal);
+
+      function downloadFile(filename, content, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      document.getElementById('exportJsonBtn').addEventListener('click', () => {
+        const payload = JSON.stringify({ exportedAt: new Date().toISOString(), books }, null, 2);
+        downloadFile(`quickshelf-backup-${new Date().toISOString().slice(0, 10)}.json`, payload, 'application/json');
+        showToast('JSON backup downloaded');
+      });
+
+      document.getElementById('exportCsvBtn').addEventListener('click', () => {
+        const headers = ['Title', 'Author', 'Series', 'Series #', 'Status', 'Rating', 'Date Read', 'ISBN', 'Pages', 'Notes'];
+        const rows = books.map(b => [
+          b.title || '',
+          b.author || '',
+          b.series || '',
+          b.seriesNum || '',
+          statusLabel(b.status),
+          b.rating || '',
+          b.dateRead || '',
+          b.isbn || '',
+          b.pages || '',
+          b.notes || ''
+        ].map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(','));
+        const csv = [headers.join(','), ...rows].join('
+');
+        downloadFile(`quickshelf-books-${new Date().toISOString().slice(0, 10)}.csv`, csv, 'text/csv;charset=utf-8;');
+        showToast('CSV exported');
+      });
+
+      importJsonInputEl.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || ''));
+            const incoming = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.books) ? parsed.books : null);
+            if (!incoming) {
+              showToast('Invalid backup file format');
+              return;
+            }
+
+            let added = 0;
+            for (const item of incoming) {
+              if (!item || !item.title) continue;
+              const exists = books.some(existing =>
+                existing.id === item.id ||
+                (item.isbn && normalizeIsbn(existing.isbn) === normalizeIsbn(item.isbn)) ||
+                (existing.title.toLowerCase() === String(item.title).toLowerCase() &&
+                  (existing.author || '').toLowerCase() === String(item.author || '').toLowerCase())
+              );
+              if (!exists) {
+                books.push({
+                  id: item.id || ('book_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7)),
+                  title: String(item.title),
+                  author: String(item.author || ''),
+                  series: String(item.series || ''),
+                  seriesNum: String(item.seriesNum || ''),
+                  status: ['read', 'reading', 'want'].includes(item.status) ? item.status : 'read',
+                  dateRead: String(item.dateRead || ''),
+                  isbn: normalizeIsbn(item.isbn || ''),
+                  pages: item.pages || '',
+                  rating: Number(item.rating) || 0,
+                  notes: String(item.notes || ''),
+                  cover: String(item.cover || ''),
+                  createdAt: Number(item.createdAt) || Date.now()
+                });
+                added++;
+              }
+            }
+
+            saveBooks();
+            closeBackupModal();
+            showToast(`Imported ${added} ${added === 1 ? 'book' : 'books'}`);
+          } catch (_) {
+            showToast('Could not read JSON backup file');
+          }
+        };
+        reader.readAsText(file);
+        importJsonInputEl.value = '';
+      });
+
+      function closeAllModals() {
+        closeBookModal();
+        closeScannerModal();
+        closeBackupModal();
+      }
+
+      [bookModalEl, scannerModalEl, backupModalEl].forEach(backdrop => {
+        backdrop.addEventListener('click', (e) => {
+          if (e.target === backdrop) closeAllModals();
+        });
+      });
+
+      refreshSeriesSuggestions();
+      render();
+    })();
   </script>
 </body>
 </html>
