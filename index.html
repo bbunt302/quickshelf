@@ -34,6 +34,51 @@
       --shadow-lg: 0 20px 25px -5px rgba(15, 23, 42, 0.12), 0 8px 10px -6px rgba(15, 23, 42, 0.08);
     }
 
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --primary-soft: rgba(59, 130, 246, 0.14);
+      --success: #4ade80;
+      --success-soft: rgba(74, 222, 128, 0.15);
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.15);
+      --info: #38bdf8;
+      --info-soft: rgba(56, 189, 248, 0.15);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.15);
+      --star: #fbbf24;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.35), 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.55), 0 8px 10px -6px rgba(0, 0, 0, 0.45);
+    }
+
+    [data-theme="dark"] .topbar {
+      background: rgba(17, 24, 39, 0.94);
+    }
+
+    [data-theme="dark"] .mobile-fab-bar {
+      background: rgba(17, 24, 39, 0.96);
+    }
+
+    [data-theme="dark"] .book-notes {
+      color: #cbd5e1;
+    }
+
+    [data-theme="dark"] label {
+      color: #cbd5e1;
+    }
+
+    [data-theme="dark"] .lookup-item {
+      background: var(--surface-2);
+      border-color: var(--border);
+    }
+
+
     * { box-sizing: border-box; }
 
     body {
@@ -242,34 +287,48 @@
       padding: 16px;
     }
 
+    .topbar-inner {
+      padding: 8px 16px 10px;
+      gap: 7px;
+    }
+
+    .search-input,
+    .btn {
+      height: 38px;
+    }
+
+    .container {
+      padding: 10px 16px 16px;
+    }
+
     .toolbar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 14px;
+      gap: 6px;
+      margin-bottom: 10px;
     }
 
     .pills {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 4px;
     }
 
     .pill {
-      height: 34px;
-      padding: 0 13px;
+      height: 29px;
+      padding: 0 10px;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
     }
 
     .pill.active {
@@ -279,8 +338,8 @@
     }
 
     .pill-count {
-      font-size: 11px;
-      padding: 1px 6px;
+      font-size: 10px;
+      padding: 0 5px;
       border-radius: 999px;
       background: rgba(15, 23, 42, 0.08);
     }
@@ -292,23 +351,27 @@
     .controls-right {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 6px;
     }
 
     .select-control {
-      height: 34px;
-      padding: 0 10px;
-      border-radius: var(--radius-sm);
+      height: 29px;
+      padding: 0 8px;
+      border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 500;
     }
 
-    /* Groups */
     .group-section {
-      margin-bottom: 20px;
+      margin-bottom: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
     }
 
     .group-header {
@@ -317,46 +380,53 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 10px 14px;
-      margin-bottom: 10px;
+      padding: 9px 12px;
       background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
+      border-bottom: 1px solid var(--border);
       cursor: pointer;
+      user-select: none;
+    }
+
+    .group-section.collapsed .group-header {
+      border-bottom: none;
     }
 
     .group-title-wrap {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
     }
 
     .group-title {
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 700;
       margin: 0;
     }
 
     .group-badge {
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 600;
       color: var(--muted);
       background: var(--surface-2);
-      padding: 2px 8px;
+      padding: 2px 7px;
       border-radius: 999px;
     }
 
     .unread-series-badge {
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
       color: var(--warn);
       background: var(--warn-soft);
-      padding: 2px 9px;
+      padding: 2px 8px;
       border-radius: 999px;
     }
 
-    .group-section.collapsed .book-list {
+    .group-body {
+      padding: 10px;
+    }
+
+    .group-section.collapsed .group-body {
       display: none;
     }
 
@@ -835,6 +905,10 @@
           </div>
         </div>
         <div class="header-actions">
+          <button type="button" class="icon-btn" id="themeToggleBtn" title="Toggle dark or light mode" aria-label="Toggle dark mode">
+            <span id="themeIcon">🌙</span>
+            <span id="themeLabel">Dark</span>
+          </button>
           <button type="button" class="icon-btn" id="openBackupBtn" title="Export or Import backup">
             <span>Backup</span>
           </button>
@@ -1076,6 +1150,31 @@
   <script>
     (function () {
       const STORAGE_KEY = 'quickshelf_books_v1';
+      const THEME_KEY = 'quickshelf_theme_v1';
+
+      function getPreferredTheme() {
+        try {
+          const saved = localStorage.getItem(THEME_KEY);
+          if (saved === 'dark' || saved === 'light') return saved;
+        } catch (_) {}
+        return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+
+      function applyTheme(theme) {
+        const isDark = theme === 'dark';
+        document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+        const metaTheme = document.querySelector('meta[name="theme-color"]');
+        if (metaTheme) metaTheme.setAttribute('content', isDark ? '#0b1120' : '#1d4ed8');
+        const iconEl = document.getElementById('themeIcon');
+        const labelEl = document.getElementById('themeLabel');
+        if (iconEl) iconEl.textContent = isDark ? '☀️' : '🌙';
+        if (labelEl) labelEl.textContent = isDark ? 'Light' : 'Dark';
+        try {
+          localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+        } catch (_) {}
+      }
+
+      applyTheme(getPreferredTheme());
 
       let books = loadBooks();
       let activeStatus = 'all';
@@ -1189,13 +1288,13 @@
         const parenMatch = combined.match(/[\(\[]\s*([^()\[\]]+?)\s*(?:,|\s|-|book|bk\.?|#)\s*(\d+(?:\.\d+)?)\s*[\)\]]/i);
         if (parenMatch) {
           return {
-            series: parenMatch[1].replace(/(book|bk\.?|series)$/i, '').trim(),
+            series: parenMatch[1].replace(/\b(book|bk\.?|series)\b$/i, '').trim(),
             seriesNum: parenMatch[2].trim()
           };
         }
 
         // Matches "Title: Series Name #1" or "Title - Book 2 of Series Name"
-        const ofMatch = combined.match(/(?:book|bk\.?)\s*(\d+(?:\.\d+)?)\s+(?:of|in)\s+(?:the\s+)?([^,.;\-\(\)]+)/i);
+        const ofMatch = combined.match(/\b(?:book|bk\.?)\s*(\d+(?:\.\d+)?)\s+(?:of|in)\s+(?:the\s+)?([^,.;\-\(\)]+)/i);
         if (ofMatch) {
           return {
             series: ofMatch[2].trim(),
@@ -1409,8 +1508,10 @@
                 </div>
                 <span class="mini-btn">${isCollapsed ? 'Expand' : 'Collapse'}</span>
               </div>
-              <div class="book-list">
-                ${sortedGroupBooks.map(renderBookCard).join('')}
+              <div class="group-body">
+                <div class="book-list">
+                  ${sortedGroupBooks.map(renderBookCard).join('')}
+                </div>
               </div>
             </section>
           `;
@@ -1836,28 +1937,63 @@
         });
       }
 
+      function extractIsbnCandidate(rawCode) {
+        const cleaned = normalizeIsbn(rawCode);
+        if (isValidIsbn(cleaned)) return cleaned;
+        // Book EAN-13 barcodes often appear paired with a 5-digit price add-on (978... + 5 digits)
+        const digitsOnly = String(rawCode || '').replace(/[^0-9]/g, '');
+        if (digitsOnly.length >= 13) {
+          const isbn13Match = digitsOnly.match(/(978|979)[0-9]{10}/);
+          if (isbn13Match && isValidIsbn(isbn13Match[0])) return isbn13Match[0];
+        }
+        return '';
+      }
+
       async function handleDetectedBarcode(rawCode) {
         if (isHandlingScan) return;
-        const cleaned = normalizeIsbn(rawCode);
-        if (!isValidIsbn(cleaned)) return;
+        const candidate = extractIsbnCandidate(rawCode);
+        if (!candidate) return;
 
         isHandlingScan = true;
         if (navigator.vibrate) navigator.vibrate(80);
         scannerStatusEl.className = 'status-note';
-        scannerStatusEl.textContent = `Found ISBN ${cleaned} — looking up book details...`;
+        scannerStatusEl.textContent = `Found ISBN ${candidate} — looking up book details...`;
         stopScanner();
 
-        const matches = await searchBooksOnline(cleaned);
+        const matches = await searchBooksOnline(candidate);
         closeScannerModal();
 
         if (matches.length > 0) {
           openBookModal(null, matches[0]);
           showToast(`Found "${matches[0].title}"`);
         } else {
-          openBookModal(null, { isbn: cleaned });
-          showToast(`ISBN ${cleaned} scanned — add title & author`);
+          openBookModal(null, { isbn: candidate });
+          showToast(`ISBN ${candidate} scanned — add title & author`);
         }
         isHandlingScan = false;
+      }
+
+      async function applyCameraEnhancements(stream) {
+        const track = stream && stream.getVideoTracks ? stream.getVideoTracks()[0] : null;
+        if (!track || typeof track.getCapabilities !== 'function' || typeof track.applyConstraints !== 'function') {
+          return;
+        }
+        try {
+          const caps = track.getCapabilities();
+          const advanced = [];
+          if (Array.isArray(caps.focusMode) && caps.focusMode.includes('continuous')) {
+            advanced.push({ focusMode: 'continuous' });
+          }
+          if (Array.isArray(caps.exposureMode) && caps.exposureMode.includes('continuous')) {
+            advanced.push({ exposureMode: 'continuous' });
+          }
+          if (Array.isArray(caps.whiteBalanceMode) && caps.whiteBalanceMode.includes('continuous')) {
+            advanced.push({ whiteBalanceMode: 'continuous' });
+          }
+          if (advanced.length > 0) {
+            await track.applyConstraints({ advanced });
+          }
+        } catch (_) {}
       }
 
       async function startCameraScanner() {
@@ -1865,7 +2001,7 @@
         scannerOverlayMsgEl.style.display = 'block';
         scannerOverlayMsgEl.textContent = 'Starting rear camera...';
         scannerStatusEl.className = 'status-note';
-        scannerStatusEl.textContent = 'Point your camera at the ISBN barcode on the back cover.';
+        scannerStatusEl.textContent = 'Hold the ISBN barcode steady inside the frame (good light helps focus).';
 
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
           scannerOverlayMsgEl.textContent = 'Live camera unavailable in this browser/context.';
@@ -1875,12 +2011,27 @@
         }
 
         try {
-          cameraStream = await navigator.mediaDevices.getUserMedia({
-            video: { facingMode: { ideal: 'environment' } },
+          const constraints = {
+            video: {
+              facingMode: { ideal: 'environment' },
+              width: { ideal: 1920, min: 1280 },
+              height: { ideal: 1080, min: 720 }
+            },
             audio: false
-          });
+          };
+
+          try {
+            cameraStream = await navigator.mediaDevices.getUserMedia(constraints);
+          } catch (_) {
+            cameraStream = await navigator.mediaDevices.getUserMedia({
+              video: { facingMode: { ideal: 'environment' } },
+              audio: false
+            });
+          }
+
           scannerVideoEl.srcObject = cameraStream;
           await scannerVideoEl.play();
+          await applyCameraEnhancements(cameraStream);
           scannerOverlayMsgEl.style.display = 'none';
 
           if ('BarcodeDetector' in window) {
@@ -1890,14 +2041,18 @@
               barcodeDetector = new window.BarcodeDetector();
             }
 
-            const tick = async () => {
+            let lastDetectTime = 0;
+            const tick = async (now) => {
               if (!cameraStream || isHandlingScan) return;
-              if (scannerVideoEl.readyState === scannerVideoEl.HAVE_ENOUGH_DATA) {
+              // Throttle detection slightly so the device has breathing room and frames aren't queued back-to-back
+              if (now - lastDetectTime >= 180 && scannerVideoEl.readyState >= scannerVideoEl.HAVE_CURRENT_DATA) {
+                lastDetectTime = now;
                 try {
                   const codes = await barcodeDetector.detect(scannerVideoEl);
                   for (const code of codes) {
-                    if (isValidIsbn(code.rawValue)) {
-                      await handleDetectedBarcode(code.rawValue);
+                    const candidate = extractIsbnCandidate(code.rawValue);
+                    if (candidate) {
+                      await handleDetectedBarcode(candidate);
                       return;
                     }
                   }
@@ -1911,9 +2066,20 @@
 
           const zxing = await ensureZxingLoaded();
           if (zxing) {
-            zxingReader = new zxing.BrowserMultiFormatReader();
+            const hints = new Map();
+            if (zxing.DecodeHintType && zxing.BarcodeFormat) {
+              hints.set(zxing.DecodeHintType.POSSIBLE_FORMATS, [
+                zxing.BarcodeFormat.EAN_13,
+                zxing.BarcodeFormat.EAN_8,
+                zxing.BarcodeFormat.UPC_A,
+                zxing.BarcodeFormat.UPC_E,
+                zxing.BarcodeFormat.CODE_128
+              ]);
+              hints.set(zxing.DecodeHintType.TRY_HARDER, true);
+            }
+            zxingReader = new zxing.BrowserMultiFormatReader(hints);
             zxingReader.decodeFromVideoElementContinuously(scannerVideoEl, (result) => {
-              if (result && isValidIsbn(result.getText())) {
+              if (result && extractIsbnCandidate(result.getText())) {
                 handleDetectedBarcode(result.getText());
               }
             });
@@ -2073,8 +2239,7 @@
           b.pages || '',
           b.notes || ''
         ].map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(','));
-        const csv = [headers.join(','), ...rows].join('
-');
+        const csv = [headers.join(','), ...rows].join('\n');
         downloadFile(`quickshelf-books-${new Date().toISOString().slice(0, 10)}.csv`, csv, 'text/csv;charset=utf-8;');
         showToast('CSV exported');
       });
@@ -2143,6 +2308,11 @@
         backdrop.addEventListener('click', (e) => {
           if (e.target === backdrop) closeAllModals();
         });
+      });
+
+      document.getElementById('themeToggleBtn')?.addEventListener('click', () => {
+        const current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+        applyTheme(current === 'dark' ? 'light' : 'dark');
       });
 
       refreshSeriesSuggestions();
