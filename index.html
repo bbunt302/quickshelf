@@ -1098,11 +1098,28 @@
           Point your camera at the ISBN barcode on the back cover of the book.
         </div>
 
-        <div style="display:flex; flex-wrap:wrap; gap:8px;">
-          <label class="btn btn-secondary btn-sm" style="cursor:pointer; text-transform:none; letter-spacing:0; font-size:13px;">
-            📸 Scan from Photo
-            <input type="file" id="photoBarcodeInput" accept="image/*" capture="environment" style="display:none;" />
-          </label>
+        <div id="cameraPickerRow" style="display:none; flex-direction:column; gap:6px;">
+          <label for="cameraSelect">Camera Lens</label>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <select id="cameraSelect" style="flex:1; height:36px; padding:0 10px; font-size:13px;"></select>
+            <button type="button" class="btn btn-secondary btn-sm" id="nextCameraBtn" title="Cycle to next camera">🔄 Switch</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="autoSharpestCameraBtn" title="Test cameras and pick the sharpest lens">✨ Auto-Pick</button>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <label class="btn btn-secondary btn-sm" style="cursor:pointer; text-transform:none; letter-spacing:0; font-size:13px;">
+              📸 Scan from Photo
+              <input type="file" id="photoBarcodeInput" accept="image/*" capture="environment" style="display:none;" />
+            </label>
+            <button type="button" class="btn btn-secondary btn-sm" id="refocusCameraBtn" style="display:none;">🎯 Refocus</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="toggleTorchBtn" style="display:none;">🔦 Light</button>
+          </div>
+          <div id="zoomControlWrap" style="display:none; align-items:center; gap:6px; font-size:12px; color:var(--muted);">
+            <span>Zoom</span>
+            <input type="range" id="cameraZoomRange" min="1" max="3" step="0.1" value="1" style="width:90px; padding:0;" />
+          </div>
         </div>
 
         <div class="field-group">
@@ -1779,6 +1796,33 @@
         return '';
       }
 
+      async function searchOpenLibraryByText(query) {
+        const fields = 'key,title,subtitle,author_name,isbn,number_of_pages_median,cover_i';
+        const url = `https://openlibrary.org/search.json?q=${encodeURIComponent(query)}&fields=${encodeURIComponent(fields)}&limit=6`;
+        const res = await fetch(url);
+        if (!res.ok) return [];
+        const data = await res.json();
+        const out = [];
+        for (const doc of (data.docs || [])) {
+          const isbns = Array.isArray(doc.isbn) ? doc.isbn.map(normalizeIsbn).filter(isValidIsbn) : [];
+          const preferredIsbn = isbns.find(x => x.length === 13) || isbns[0] || '';
+          const parsedSeries = parseSeriesFromText(doc.title, doc.subtitle);
+          const cover = doc.cover_i
+            ? `https://covers.openlibrary.org/b/id/${encodeURIComponent(doc.cover_i)}-M.jpg`
+            : (preferredIsbn ? `https://covers.openlibrary.org/b/isbn/${encodeURIComponent(preferredIsbn)}-M.jpg?default=false` : '');
+          out.push({
+            title: doc.title || '',
+            author: Array.isArray(doc.author_name) ? doc.author_name.join(', ') : '',
+            series: parsedSeries.series,
+            seriesNum: parsedSeries.seriesNum,
+            isbn: preferredIsbn,
+            pages: doc.number_of_pages_median || '',
+            cover
+          });
+        }
+        return out;
+      }
+
       async function searchBooksOnline(query) {
         const trimmed = (query || '').trim();
         if (!trimmed) return [];
@@ -1806,8 +1850,15 @@
                   seriesNum: parsedSeries.seriesNum,
                   isbn: cleanedIsbn,
                   pages,
-                  cover: (item.cover && (item.cover.medium || item.cover.small)) || ''
+                  cover: (item.cover && (item.cover.medium || item.cover.small)) || `https://covers.openlibrary.org/b/isbn/${encodeURIComponent(cleanedIsbn)}-M.jpg?default=false`
                 });
+              }
+            }
+
+            if (results.length === 0) {
+              const olSearchMatches = await searchOpenLibraryByText(cleanedIsbn);
+              if (olSearchMatches.length > 0) {
+                results.push({ ...olSearchMatches[0], isbn: cleanedIsbn });
               }
             }
 
@@ -1836,30 +1887,35 @@
               }
             }
           } else {
-            const gbRes = await fetch(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(trimmed)}&maxResults=5`);
-            if (gbRes.ok) {
-              const gbData = await gbRes.json();
-              for (const entry of (gbData.items || [])) {
-                const info = entry.volumeInfo || {};
-                const identifiers = info.industryIdentifiers || [];
-                const isbn13 = identifiers.find(x => x.type === 'ISBN_13')?.identifier;
-                const isbn10 = identifiers.find(x => x.type === 'ISBN_10')?.identifier;
-                const foundIsbn = normalizeIsbn(isbn13 || isbn10 || '');
-                const parsedSeries = parseSeriesFromText(info.title, info.subtitle);
-                const thumb = info.imageLinks?.thumbnail || info.imageLinks?.smallThumbnail || '';
-                let pages = info.pageCount || '';
-                if (!pages && info.title) {
-                  pages = await fetchFallbackPages(foundIsbn, info.title, (info.authors || [])[0] || '');
+            const olMatches = await searchOpenLibraryByText(trimmed);
+            results.push(...olMatches);
+
+            if (results.length === 0) {
+              const gbRes = await fetch(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(trimmed)}&maxResults=5`);
+              if (gbRes.ok) {
+                const gbData = await gbRes.json();
+                for (const entry of (gbData.items || [])) {
+                  const info = entry.volumeInfo || {};
+                  const identifiers = info.industryIdentifiers || [];
+                  const isbn13 = identifiers.find(x => x.type === 'ISBN_13')?.identifier;
+                  const isbn10 = identifiers.find(x => x.type === 'ISBN_10')?.identifier;
+                  const foundIsbn = normalizeIsbn(isbn13 || isbn10 || '');
+                  const parsedSeries = parseSeriesFromText(info.title, info.subtitle);
+                  const thumb = info.imageLinks?.thumbnail || info.imageLinks?.smallThumbnail || '';
+                  let pages = info.pageCount || '';
+                  if (!pages && info.title) {
+                    pages = await fetchFallbackPages(foundIsbn, info.title, (info.authors || [])[0] || '');
+                  }
+                  results.push({
+                    title: info.title || '',
+                    author: (info.authors || []).join(', '),
+                    series: parsedSeries.series,
+                    seriesNum: parsedSeries.seriesNum,
+                    isbn: foundIsbn,
+                    pages,
+                    cover: thumb.replace(/^http:/, 'https:')
+                  });
                 }
-                results.push({
-                  title: info.title || '',
-                  author: (info.authors || []).join(', '),
-                  series: parsedSeries.series,
-                  seriesNum: parsedSeries.seriesNum,
-                  isbn: foundIsbn,
-                  pages,
-                  cover: thumb.replace(/^http:/, 'https:')
-                });
               }
             }
           }
@@ -1973,8 +2029,115 @@
         isHandlingScan = false;
       }
 
+      const PREFERRED_CAMERA_KEY = 'quickshelf_preferred_camera_v1';
+      let activeVideoTrack = null;
+      let torchEnabled = false;
+      let availableVideoDevices = [];
+
+      const cameraPickerRowEl = document.getElementById('cameraPickerRow');
+      const cameraSelectEl = document.getElementById('cameraSelect');
+      const nextCameraBtnEl = document.getElementById('nextCameraBtn');
+      const autoSharpestCameraBtnEl = document.getElementById('autoSharpestCameraBtn');
+      const refocusBtnEl = document.getElementById('refocusCameraBtn');
+      const toggleTorchBtnEl = document.getElementById('toggleTorchBtn');
+      const zoomWrapEl = document.getElementById('zoomControlWrap');
+      const zoomRangeEl = document.getElementById('cameraZoomRange');
+      const scannerStageEl = document.getElementById('scannerStage');
+
+      function getSavedCameraId() {
+        try { return localStorage.getItem(PREFERRED_CAMERA_KEY) || ''; } catch (_) { return ''; }
+      }
+
+      function savePreferredCameraId(deviceId) {
+        try {
+          if (deviceId) localStorage.setItem(PREFERRED_CAMERA_KEY, deviceId);
+        } catch (_) {}
+      }
+
+      function resetCameraControlsUi() {
+        torchEnabled = false;
+        refocusBtnEl.style.display = 'none';
+        toggleTorchBtnEl.style.display = 'none';
+        toggleTorchBtnEl.textContent = '🔦 Light';
+        zoomWrapEl.style.display = 'none';
+        zoomRangeEl.value = '1';
+      }
+
+      function formatCameraLabel(device, idx) {
+        const raw = (device.label || '').trim();
+        if (!raw) return `Camera ${idx + 1}`;
+        // Samsung/Android Chrome labels look like: "camera2 0, facing back" or "camera2 2, facing back"
+        const camNumMatch = raw.match(/camera2?\s*(\d+)/i);
+        const isFront = /front|user/i.test(raw);
+        const isBack = /back|rear|environment/i.test(raw);
+        const side = isBack ? 'Back' : (isFront ? 'Front' : '');
+        let lensHint = '';
+        if (/ultra|0\.6/i.test(raw)) lensHint = ' (Ultra-Wide)';
+        else if (/tele|3x|10x/i.test(raw)) lensHint = ' (Telephoto)';
+        else if (/macro/i.test(raw)) lensHint = ' (Macro)';
+        else if (camNumMatch && camNumMatch[1] === '0' && isBack) lensHint = ' (Main)';
+        else if (camNumMatch && camNumMatch[1] === '2' && isBack) lensHint = ' (Wide / Aux)';
+        if (side && camNumMatch) {
+          return `${side} Camera #${camNumMatch[1]}${lensHint}`;
+        }
+        return raw;
+      }
+
+      async function refreshCameraList(selectedDeviceId = '') {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return [];
+        try {
+          const devices = await navigator.mediaDevices.enumerateDevices();
+          const videoDevices = devices.filter(d => d.kind === 'videoinput');
+          // Put back/rear cameras first, then others
+          const backCams = videoDevices.filter(d => /back|rear|environment/i.test(d.label));
+          const otherCams = videoDevices.filter(d => !/back|rear|environment/i.test(d.label));
+          availableVideoDevices = [...backCams, ...otherCams];
+
+          if (availableVideoDevices.length > 1) {
+            cameraSelectEl.innerHTML = availableVideoDevices.map((d, idx) => `
+              <option value="${escapeHtml(d.deviceId)}" ${d.deviceId === selectedDeviceId ? 'selected' : ''}>
+                ${escapeHtml(formatCameraLabel(d, idx))}
+              </option>
+            `).join('');
+            cameraPickerRowEl.style.display = 'flex';
+          } else {
+            cameraPickerRowEl.style.display = 'none';
+          }
+          return availableVideoDevices;
+        } catch (_) {
+          return [];
+        }
+      }
+
+      async function triggerFocusAt(normX = 0.5, normY = 0.5) {
+        if (!activeVideoTrack || typeof activeVideoTrack.getCapabilities !== 'function' || typeof activeVideoTrack.applyConstraints !== 'function') {
+          return;
+        }
+        try {
+          const caps = activeVideoTrack.getCapabilities();
+          const advanced = [];
+          if (Array.isArray(caps.focusMode)) {
+            if (caps.focusMode.includes('single-shot')) {
+              advanced.push({ focusMode: 'single-shot', pointsOfInterest: [{ x: normX, y: normY }] });
+            } else if (caps.focusMode.includes('manual')) {
+              advanced.push({ focusMode: 'manual', pointsOfInterest: [{ x: normX, y: normY }] });
+            }
+            if (caps.focusMode.includes('continuous')) {
+              advanced.push({ focusMode: 'continuous' });
+            }
+          }
+          for (const constraint of advanced) {
+            try {
+              await activeVideoTrack.applyConstraints({ advanced: [constraint] });
+            } catch (_) {}
+          }
+        } catch (_) {}
+      }
+
       async function applyCameraEnhancements(stream) {
         const track = stream && stream.getVideoTracks ? stream.getVideoTracks()[0] : null;
+        activeVideoTrack = track || null;
+        resetCameraControlsUi();
         if (!track || typeof track.getCapabilities !== 'function' || typeof track.applyConstraints !== 'function') {
           return;
         }
@@ -1993,15 +2156,143 @@
           if (advanced.length > 0) {
             await track.applyConstraints({ advanced });
           }
+
+          if (Array.isArray(caps.focusMode) && caps.focusMode.length > 0) {
+            refocusBtnEl.style.display = 'inline-flex';
+          }
+          if (caps.torch === true) {
+            toggleTorchBtnEl.style.display = 'inline-flex';
+          }
+          if (caps.zoom && typeof caps.zoom.min === 'number' && typeof caps.zoom.max === 'number' && caps.zoom.max > caps.zoom.min) {
+            zoomRangeEl.min = String(caps.zoom.min);
+            zoomRangeEl.max = String(Math.min(caps.zoom.max, 4));
+            zoomRangeEl.step = String(caps.zoom.step || 0.1);
+            const currentZoom = (typeof track.getSettings === 'function' && track.getSettings().zoom) || caps.zoom.min;
+            zoomRangeEl.value = String(currentZoom);
+            zoomWrapEl.style.display = 'inline-flex';
+          }
         } catch (_) {}
       }
 
-      async function startCameraScanner() {
-        isHandlingScan = false;
+      // Computes Laplacian edge-variance sharpness score on the center barcode reticle region
+      function measureVideoSharpness(videoEl) {
+        try {
+          const w = 320;
+          const h = 180;
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d', { willReadFrequently: true });
+          if (!ctx) return 0;
+
+          const vw = videoEl.videoWidth || 640;
+          const vh = videoEl.videoHeight || 480;
+          const sx = Math.floor(vw * 0.15);
+          const sy = Math.floor(vh * 0.30);
+          const sw = Math.floor(vw * 0.70);
+          const sh = Math.floor(vh * 0.40);
+          ctx.drawImage(videoEl, sx, sy, sw, sh, 0, 0, w, h);
+
+          const img = ctx.getImageData(0, 0, w, h).data;
+          const gray = new Float32Array(w * h);
+          for (let i = 0, p = 0; i < img.length; i += 4, p++) {
+            gray[p] = 0.299 * img[i] + 0.587 * img[i + 1] + 0.114 * img[i + 2];
+          }
+
+          let sum = 0;
+          let sumSq = 0;
+          let count = 0;
+          for (let y = 1; y < h - 1; y++) {
+            for (let x = 1; x < w - 1; x++) {
+              const idx = y * w + x;
+              const lap = 4 * gray[idx] - gray[idx - 1] - gray[idx + 1] - gray[idx - w] - gray[idx + w];
+              sum += lap;
+              sumSq += lap * lap;
+              count++;
+            }
+          }
+          if (!count) return 0;
+          const mean = sum / count;
+          return (sumSq / count) - (mean * mean);
+        } catch (_) {
+          return 0;
+        }
+      }
+
+      async function autoSelectSharpestRearCamera() {
+        const backDevices = availableVideoDevices.filter(d => /back|rear|environment/i.test(d.label));
+        const candidates = backDevices.length >= 2 ? backDevices : availableVideoDevices;
+        if (candidates.length < 2) {
+          showToast('Only one camera detected');
+          return;
+        }
+
+        stopScanner();
         scannerOverlayMsgEl.style.display = 'block';
-        scannerOverlayMsgEl.textContent = 'Starting rear camera...';
+        scannerOverlayMsgEl.textContent = `Testing ${candidates.length} lenses for clarity...`;
         scannerStatusEl.className = 'status-note';
-        scannerStatusEl.textContent = 'Hold the ISBN barcode steady inside the frame (good light helps focus).';
+        scannerStatusEl.textContent = 'Hold a barcode or text in front of the phone while each lens is tested...';
+
+        let bestDeviceId = candidates[0].deviceId;
+        let bestScore = -1;
+
+        for (let i = 0; i < candidates.length; i++) {
+          const dev = candidates[i];
+          scannerOverlayMsgEl.textContent = `Testing lens ${i + 1} of ${candidates.length}...`;
+          let testStream = null;
+          try {
+            testStream = await navigator.mediaDevices.getUserMedia({
+              video: { deviceId: { exact: dev.deviceId }, width: { ideal: 1280 }, height: { ideal: 720 } },
+              audio: false
+            });
+            scannerVideoEl.srcObject = testStream;
+            await scannerVideoEl.play();
+            await new Promise(r => setTimeout(r, 650));
+            // Take the max of 3 quick samples so autofocus has a moment to settle
+            let camMaxScore = 0;
+            for (let s = 0; s < 3; s++) {
+              await new Promise(r => setTimeout(r, 150));
+              camMaxScore = Math.max(camMaxScore, measureVideoSharpness(scannerVideoEl));
+            }
+            if (camMaxScore > bestScore) {
+              bestScore = camMaxScore;
+              bestDeviceId = dev.deviceId;
+            }
+          } catch (_) {
+          } finally {
+            if (testStream) {
+              testStream.getTracks().forEach(t => t.stop());
+            }
+          }
+        }
+
+        savePreferredCameraId(bestDeviceId);
+        await startCameraScanner(bestDeviceId);
+        showToast('Switched to sharpest camera lens');
+      }
+
+      async function pickInitialCameraDeviceId() {
+        const savedId = getSavedCameraId();
+        const devices = await refreshCameraList(savedId);
+        if (!devices.length) return '';
+        if (savedId && devices.some(d => d.deviceId === savedId)) {
+          return savedId;
+        }
+        // On Samsung Galaxy phones, camera2 0 is the main rear lens, while higher indices are often ultra-wide (top lens on S22) or telephoto.
+        const backCams = devices.filter(d => /back|rear|environment/i.test(d.label));
+        const pool = backCams.length ? backCams : devices;
+        const nonUltraWide = pool.find(d => !/ultra|wide\s*angle|macro|tele/i.test(d.label));
+        return (nonUltraWide || pool[0]).deviceId || '';
+      }
+
+      async function startCameraScanner(explicitDeviceId = '') {
+        stopScanner();
+        isHandlingScan = false;
+        resetCameraControlsUi();
+        scannerOverlayMsgEl.style.display = 'block';
+        scannerOverlayMsgEl.textContent = 'Starting camera...';
+        scannerStatusEl.className = 'status-note';
+        scannerStatusEl.textContent = 'If this lens is blurry/damaged, tap Switch or Auto-Pick above.';
 
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
           scannerOverlayMsgEl.textContent = 'Live camera unavailable in this browser/context.';
@@ -2011,17 +2302,21 @@
         }
 
         try {
-          const constraints = {
-            video: {
-              facingMode: { ideal: 'environment' },
-              width: { ideal: 1920, min: 1280 },
-              height: { ideal: 1080, min: 720 }
-            },
-            audio: false
-          };
+          const targetDeviceId = explicitDeviceId || await pickInitialCameraDeviceId();
+          const videoSpec = targetDeviceId
+            ? {
+                deviceId: { exact: targetDeviceId },
+                width: { ideal: 1920, min: 1280 },
+                height: { ideal: 1080, min: 720 }
+              }
+            : {
+                facingMode: { ideal: 'environment' },
+                width: { ideal: 1920, min: 1280 },
+                height: { ideal: 1080, min: 720 }
+              };
 
           try {
-            cameraStream = await navigator.mediaDevices.getUserMedia(constraints);
+            cameraStream = await navigator.mediaDevices.getUserMedia({ video: videoSpec, audio: false });
           } catch (_) {
             cameraStream = await navigator.mediaDevices.getUserMedia({
               video: { facingMode: { ideal: 'environment' } },
@@ -2032,6 +2327,15 @@
           scannerVideoEl.srcObject = cameraStream;
           await scannerVideoEl.play();
           await applyCameraEnhancements(cameraStream);
+
+          // Now that camera permission is granted, labels are unlocked—refresh dropdown and sync active deviceId
+          const activeTrackSettings = activeVideoTrack && typeof activeVideoTrack.getSettings === 'function'
+            ? activeVideoTrack.getSettings()
+            : {};
+          const activeDeviceId = activeTrackSettings.deviceId || targetDeviceId || '';
+          if (activeDeviceId) savePreferredCameraId(activeDeviceId);
+          await refreshCameraList(activeDeviceId);
+
           scannerOverlayMsgEl.style.display = 'none';
 
           if ('BarcodeDetector' in window) {
@@ -2044,7 +2348,6 @@
             let lastDetectTime = 0;
             const tick = async (now) => {
               if (!cameraStream || isHandlingScan) return;
-              // Throttle detection slightly so the device has breathing room and frames aren't queued back-to-back
               if (now - lastDetectTime >= 180 && scannerVideoEl.readyState >= scannerVideoEl.HAVE_CURRENT_DATA) {
                 lastDetectTime = now;
                 try {
@@ -2107,8 +2410,66 @@
           cameraStream.getTracks().forEach(track => track.stop());
           cameraStream = null;
         }
+        activeVideoTrack = null;
+        resetCameraControlsUi();
         scannerVideoEl.srcObject = null;
       }
+
+      cameraSelectEl.addEventListener('change', async () => {
+        const chosenId = cameraSelectEl.value;
+        if (!chosenId) return;
+        savePreferredCameraId(chosenId);
+        await startCameraScanner(chosenId);
+      });
+
+      nextCameraBtnEl.addEventListener('click', async () => {
+        if (availableVideoDevices.length < 2) return;
+        const currentId = cameraSelectEl.value;
+        const idx = availableVideoDevices.findIndex(d => d.deviceId === currentId);
+        const nextDev = availableVideoDevices[(idx + 1) % availableVideoDevices.length];
+        if (nextDev && nextDev.deviceId) {
+          savePreferredCameraId(nextDev.deviceId);
+          await startCameraScanner(nextDev.deviceId);
+          showToast(`Switched to ${formatCameraLabel(nextDev, (idx + 1) % availableVideoDevices.length)}`);
+        }
+      });
+
+      autoSharpestCameraBtnEl.addEventListener('click', async () => {
+        await autoSelectSharpestRearCamera();
+      });
+
+      refocusBtnEl.addEventListener('click', async () => {
+        await triggerFocusAt(0.5, 0.5);
+        showToast('Refocusing camera...');
+      });
+
+      scannerStageEl.addEventListener('click', async (e) => {
+        if (!activeVideoTrack) return;
+        const rect = scannerStageEl.getBoundingClientRect();
+        const x = Math.min(1, Math.max(0, (e.clientX - rect.left) / (rect.width || 1)));
+        const y = Math.min(1, Math.max(0, (e.clientY - rect.top) / (rect.height || 1)));
+        await triggerFocusAt(x, y);
+      });
+
+      toggleTorchBtnEl.addEventListener('click', async () => {
+        if (!activeVideoTrack || typeof activeVideoTrack.applyConstraints !== 'function') return;
+        try {
+          torchEnabled = !torchEnabled;
+          await activeVideoTrack.applyConstraints({ advanced: [{ torch: torchEnabled }] });
+          toggleTorchBtnEl.textContent = torchEnabled ? '🔦 Light On' : '🔦 Light';
+        } catch (_) {
+          torchEnabled = false;
+          showToast('Flashlight not supported on this camera');
+        }
+      });
+
+      zoomRangeEl.addEventListener('input', async () => {
+        if (!activeVideoTrack || typeof activeVideoTrack.applyConstraints !== 'function') return;
+        try {
+          const val = parseFloat(zoomRangeEl.value);
+          await activeVideoTrack.applyConstraints({ advanced: [{ zoom: val }] });
+        } catch (_) {}
+      });
 
       function openScanner() {
         manualIsbnInputEl.value = '';
